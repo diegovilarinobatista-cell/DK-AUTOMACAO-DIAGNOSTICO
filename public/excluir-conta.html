@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Excluir conta — DK Gestão de Manutenção</title>
+<meta name="theme-color" content="#0f172a" />
+<link rel="icon" type="image/png" href="/icons/icon-192.png" />
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6}
+  main{max-width:680px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:1.5rem;color:#fff;margin:0 0 4px} h2{font-size:1.05rem;color:#93c5fd;margin:24px 0 6px}
+  .muted{color:#94a3b8;font-size:.9rem} a{color:#60a5fa}
+  .ok{background:#064e3b;border:1px solid #10b981;padding:12px 14px;border-radius:10px;margin:16px 0;display:none}
+  .btn{display:inline-block;background:#dc2626;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;margin-top:6px}
+</style>
+</head>
+<body><main>
+<h1>Excluir conta</h1>
+<div class="muted">DK Gestão de Manutenção — DK Automação Industrial</div>
+<div class="ok" id="ok">Seus dados do app foram apagados e você saiu da conta. Para remover também o login (e-mail), envie o pedido abaixo.</div>
+
+<h2>Opção 1 — Pelo app</h2>
+<p>Entre no app e toque em <b>Excluir conta</b> na barra superior. Todos os seus dados (máquinas, falhas, atividades e configurações) são apagados na hora.</p>
+
+<h2>Opção 2 — Por e-mail</h2>
+<p>Envie um e-mail a partir do endereço da sua conta para <a href="mailto:diegodkautomacaoindustrial@gmail.com">diegodkautomacaoindustrial@gmail.com</a> com o assunto <b>"Excluir conta DK Gestão de Manutenção"</b>.</p>
+<a class="btn" id="mail" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Excluir%20conta%20DK%20Gest%C3%A3o%20de%20Manuten%C3%A7%C3%A3o&body=Quero%20excluir%20minha%20conta%20e%20todos%20os%20meus%20dados.">Pedir exclusão por e-mail</a>
+
+<h2>O que é apagado</h2>
+<p>A conta (e-mail de login) e todos os dados cadastrados no app são apagados em até 30 dias após o pedido. Não guardamos nenhuma cópia depois disso, exceto se a lei exigir.</p>
+<p class="muted">Veja também a <a href="/privacidade.html">Política de Privacidade</a>.</p>
+<script>
+  var q=new URLSearchParams(location.search);
+  if(q.get('feito')){document.getElementById('ok').style.display='block';
+    var e=q.get('email')||''; var a=document.getElementById('mail');
+    a.href+= encodeURIComponent('\n\nE-mail da conta: '+e);}
+</script>
+</main></body></html>

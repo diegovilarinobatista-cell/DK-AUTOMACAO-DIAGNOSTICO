@@ -19,6 +19,8 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 
 export const translations = {
   pt: {
+    deleteAccount: 'Excluir conta',
+    deleteAccountConfirm: 'Excluir sua conta? Todos os seus dados (máquinas, falhas, atividades) serão apagados permanentemente. Esta ação não pode ser desfeita.',
     // Brand & Top bar
     brandName: 'DK AUTOMAÇÃO',
     brandSubtitle: 'GESTÃO DE MANUTENÇÃO',
@@ -250,6 +252,8 @@ export const translations = {
   },
 
   en: {
+    deleteAccount: 'Delete account',
+    deleteAccountConfirm: 'Delete your account? All your data (machines, failures, activities) will be permanently erased. This cannot be undone.',
     // Brand & Top bar
     brandName: 'DK AUTOMATION',
     brandSubtitle: 'MAINTENANCE MANAGEMENT',
@@ -481,6 +485,8 @@ export const translations = {
   },
 
   es: {
+    deleteAccount: 'Eliminar cuenta',
+    deleteAccountConfirm: '¿Eliminar tu cuenta? Todos tus datos (máquinas, fallos, actividades) se borrarán de forma permanente. No se puede deshacer.',
     // Brand & Top bar
     brandName: 'DK AUTOMATIZACIÓN',
     brandSubtitle: 'GESTIÓN DE MANTENIMIENTO',
@@ -680,6 +686,8 @@ export const translations = {
   },
 
   de: {
+    deleteAccount: 'Konto löschen',
+    deleteAccountConfirm: 'Konto löschen? Alle Ihre Daten (Maschinen, Störungen, Aktivitäten) werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.',
     // German
     brandName: 'DK AUTOMATISIERUNG',
     brandSubtitle: 'INSTANDHALTUNGSMANAGEMENT',
@@ -866,6 +874,8 @@ export const translations = {
   },
 
   fr: {
+    deleteAccount: 'Supprimer le compte',
+    deleteAccountConfirm: 'Supprimer votre compte ? Toutes vos données (machines, pannes, activités) seront définitivement effacées. Action irréversible.',
     // French
     brandName: 'DK AUTOMATISATION',
     brandSubtitle: 'GESTION DE LA MAINTENANCE',
@@ -1052,6 +1062,8 @@ export const translations = {
   },
 
   it: {
+    deleteAccount: 'Elimina account',
+    deleteAccountConfirm: 'Eliminare l\'account? Tutti i tuoi dati (macchine, guasti, attività) saranno cancellati definitivamente. Operazione irreversibile.',
     // Italian
     brandName: 'DK AUTOMAZIONE',
     brandSubtitle: 'GESTIONE DELLA MANUTENZIONE',
@@ -1238,6 +1250,8 @@ export const translations = {
   },
 
   zh: {
+    deleteAccount: '删除账户',
+    deleteAccountConfirm: '确定删除账户？您的所有数据（设备、故障、活动）将被永久删除，且无法恢复。',
     // Chinese (Simplified)
     brandName: 'DK 工业自动化',
     brandSubtitle: '维护管理',
@@ -1424,6 +1438,8 @@ export const translations = {
   },
 
   ja: {
+    deleteAccount: 'アカウント削除',
+    deleteAccountConfirm: 'アカウントを削除しますか？すべてのデータ（設備、故障、作業）が完全に削除され、元に戻せません。',
     // Japanese
     brandName: 'DK オートメーション',
     brandSubtitle: '保全管理',

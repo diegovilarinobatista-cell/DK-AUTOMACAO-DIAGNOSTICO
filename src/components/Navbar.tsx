@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from '../i18n/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { Cpu, PlusCircle, Menu, X, LogOut, RotateCcw, Database, Volume2, VolumeX, Factory, MapPin, Pencil } from 'lucide-react';
+import { Cpu, PlusCircle, Menu, X, LogOut, UserX, RotateCcw, Database, Volume2, VolumeX, Factory, MapPin, Pencil } from 'lucide-react';
 import { alarmAudioService } from '../services/alarmAudioService';
 
 interface NavbarProps {
@@ -10,6 +10,7 @@ interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   onLogout: () => void;
+  onDeleteAccount?: () => void;
   onResetData: () => void;
   onLoadDemoData: () => void;
   isDataZeroed: boolean;
@@ -23,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   onLogout,
+  onDeleteAccount,
   onResetData,
   onLoadDemoData,
   isDataZeroed,
@@ -137,6 +139,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Language Selector in top bar */}
           <LanguageSelector variant="compact" />
+
+          {/* Delete account (Google Play requirement) */}
+          {onDeleteAccount && (
+            <button
+              onClick={onDeleteAccount}
+              title={t('deleteAccount')}
+              className="flex items-center gap-1 bg-slate-800 hover:bg-rose-900/60 hover:text-rose-300 text-slate-400 px-2 py-1 rounded-lg text-xs font-semibold border border-slate-700 transition-colors"
+            >
+              <UserX className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">{t('deleteAccount')}</span>
+            </button>
+          )}
 
           {/* Logout Button */}
           <button

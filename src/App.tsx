@@ -160,6 +160,22 @@ export default function App() {
     await supabase.auth.signOut();
   };
 
+  // Account deletion (Google Play requirement): removes this user's cloud data,
+  // local cache and session, then opens the deletion-request page.
+  const handleDeleteAccount = async () => {
+    if (!window.confirm(t('deleteAccountConfirm'))) return;
+    const uid = session?.user?.id;
+    const email = session?.user?.email || '';
+    alarmAudioService.stopAlarm();
+    if (uid) {
+      await supabase.from('dk_records').delete().eq('owner', uid);
+    }
+    ['dk_user_machines', 'dk_user_failures', 'dk_user_activities', 'dk_user_plant', 'dk_user_location', 'dk_cache_owner']
+      .forEach((k) => localStorage.removeItem(k));
+    await supabase.auth.signOut();
+    window.location.href = '/excluir-conta.html?feito=1&email=' + encodeURIComponent(email);
+  };
+
   // Zeroing & Demo Data Handlers
   const handleResetData = () => {
     setIsResetConfirmModalOpen(true);
@@ -378,6 +394,7 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onLogout={handleLogout}
+        onDeleteAccount={handleDeleteAccount}
         onResetData={handleResetData}
         onLoadDemoData={handleLoadDemoData}
         isDataZeroed={isDataZeroed}
