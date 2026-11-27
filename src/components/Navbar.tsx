@@ -173,9 +173,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-xl font-black tracking-tighter text-white">DK</span>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-black text-lg tracking-wider text-white">{t('brandName')}</span>
-                <span className="bg-blue-600/30 border border-blue-500/50 text-blue-300 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
+                <span className="font-black text-base sm:text-lg tracking-wider text-white leading-tight whitespace-nowrap">{t('brandName')}</span>
+                <span className="self-start sm:self-auto whitespace-nowrap bg-blue-600/30 border border-blue-500/50 text-blue-300 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
                   {t('brandSubtitle')}
                 </span>
               </div>

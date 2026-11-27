@@ -19,6 +19,16 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 
 export const translations = {
   pt: {
+    zeroDataNotificationTitle: 'Sistema zerado',
+    zeroDataNotificationDesc: 'Nenhum dado cadastrado ainda. Cadastre sua primeira máquina ou carregue os dados de exemplo para explorar o app.',
+    dashboardTitle: 'Painel de Manutenção',
+    dashboardSubtitle: 'Visão geral das máquinas, falhas e indicadores da planta',
+    shift1: 'Turno 1',
+    emptyRecords: 'Sem registros',
+    targetMtbf: 'Meta: > 500h',
+    targetMttr: 'Meta: < 2h',
+    targetOee: 'Meta: > 85%',
+    estimatedDowntime: 'Parada estimada',
     deleteAccount: 'Excluir conta',
     deleteAccountConfirm: 'Excluir sua conta? Todos os seus dados (máquinas, falhas, atividades) serão apagados permanentemente. Esta ação não pode ser desfeita.',
     // Brand & Top bar
@@ -38,7 +48,7 @@ export const translations = {
 
     // Login
     loginTitle: 'Acesso Técnico Restrito',
-    loginSubtitle: 'Plataforma de Diagnóstico e Confiabilidade Industrial',
+    loginSubtitle: 'Gestão de Manutenção e Diagnóstico Industrial',
     userLabel: 'Operador / Técnico',
     userPlaceholder: 'Ex: operador@dkautomacao.com',
     passwordLabel: 'Senha de Acesso',
@@ -252,6 +262,16 @@ export const translations = {
   },
 
   en: {
+    zeroDataNotificationTitle: 'System reset',
+    zeroDataNotificationDesc: 'No data yet. Register your first machine or load the sample data to explore the app.',
+    dashboardTitle: 'Maintenance Dashboard',
+    dashboardSubtitle: 'Overview of plant machines, failures and KPIs',
+    shift1: 'Shift 1',
+    emptyRecords: 'No records',
+    targetMtbf: 'Target: > 500h',
+    targetMttr: 'Target: < 2h',
+    targetOee: 'Target: > 85%',
+    estimatedDowntime: 'Estimated downtime',
     deleteAccount: 'Delete account',
     deleteAccountConfirm: 'Delete your account? All your data (machines, failures, activities) will be permanently erased. This cannot be undone.',
     // Brand & Top bar
@@ -271,7 +291,7 @@ export const translations = {
 
     // Login
     loginTitle: 'Restricted Technical Access',
-    loginSubtitle: 'Industrial Reliability and Fault Diagnostics Platform',
+    loginSubtitle: 'Maintenance Management and Industrial Diagnostics',
     userLabel: 'Operator / Technician',
     userPlaceholder: 'E.g.: operator@dkautomation.com',
     passwordLabel: 'Access Password',
@@ -485,6 +505,16 @@ export const translations = {
   },
 
   es: {
+    zeroDataNotificationTitle: 'Sistema a cero',
+    zeroDataNotificationDesc: 'Aún no hay datos. Registra tu primera máquina o carga los datos de ejemplo para explorar la app.',
+    dashboardTitle: 'Panel de Mantenimiento',
+    dashboardSubtitle: 'Resumen de máquinas, fallos e indicadores de la planta',
+    shift1: 'Turno 1',
+    emptyRecords: 'Sin registros',
+    targetMtbf: 'Meta: > 500h',
+    targetMttr: 'Meta: < 2h',
+    targetOee: 'Meta: > 85%',
+    estimatedDowntime: 'Parada estimada',
     deleteAccount: 'Eliminar cuenta',
     deleteAccountConfirm: '¿Eliminar tu cuenta? Todos tus datos (máquinas, fallos, actividades) se borrarán de forma permanente. No se puede deshacer.',
     // Brand & Top bar
@@ -504,7 +534,7 @@ export const translations = {
 
     // Login
     loginTitle: 'Acceso Técnico Restringido',
-    loginSubtitle: 'Plataforma de Diagnóstico y Confiabilidad Industrial',
+    loginSubtitle: 'Gestión de Mantenimiento y Diagnóstico Industrial',
     userLabel: 'Operador / Técnico',
     userPlaceholder: 'Ej: operador@dkautomacion.com',
     passwordLabel: 'Contraseña de Acceso',

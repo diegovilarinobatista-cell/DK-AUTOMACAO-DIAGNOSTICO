@@ -87,7 +87,7 @@ export const LoginScreen: React.FC = () => {
           <div>
             <span className="font-black text-sm sm:text-base tracking-wider text-white">DK AUTOMAÇÃO</span>
             <span className="ml-2 bg-blue-600/30 border border-blue-500/50 text-blue-300 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">
-              INDUSTRIAL IA
+              {t('brandSubtitle')}
             </span>
           </div>
         </div>
