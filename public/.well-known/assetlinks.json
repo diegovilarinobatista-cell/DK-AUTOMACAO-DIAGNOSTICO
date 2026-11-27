@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dkautomacao.gestaomanutencao",
+      "sha256_cert_fingerprints": [
+        "3F:C5:06:AC:2B:12:A9:E7:03:7D:A5:82:DC:77:65:5B:AC:FF:FD:62:DE:CA:0D:91:AC:6F:55:29:BD:AF:FC:65"
+      ]
+    }
+  }
+]
