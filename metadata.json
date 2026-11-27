@@ -1,6 +1,6 @@
 {
-  "name": "DK Diagnóstico Industrial IA",
-  "description": "Plataforma profissional de diagnóstico de falhas industriais, monitoramento de máquinas e análise preditiva com inteligência artificial.",
+  "name": "DK Gestão de Manutenção",
+  "description": "Plataforma profissional de gestão de manutenção industrial: diagnóstico de falhas com IA, máquinas, atividades e relatórios.",
   "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

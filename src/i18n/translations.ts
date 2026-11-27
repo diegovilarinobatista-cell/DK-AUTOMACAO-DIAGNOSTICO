@@ -21,7 +21,7 @@ export const translations = {
   pt: {
     // Brand & Top bar
     brandName: 'DK AUTOMAÇÃO',
-    brandSubtitle: 'INDUSTRIAL IA',
+    brandSubtitle: 'GESTÃO DE MANUTENÇÃO',
     slogan: 'Diagnostique melhor. Decida mais rápido. Reduza o tempo de parada.',
     systemOnline: 'SISTEMA OPERACIONAL (SCADA ONLINE)',
     aiReady: 'IA DIAGNÓSTICA MULTIMODAL: PRONTA',
@@ -252,7 +252,7 @@ export const translations = {
   en: {
     // Brand & Top bar
     brandName: 'DK AUTOMATION',
-    brandSubtitle: 'INDUSTRIAL AI',
+    brandSubtitle: 'MAINTENANCE MANAGEMENT',
     slogan: 'Diagnose better. Decide faster. Reduce downtime.',
     systemOnline: 'OPERATIONAL SYSTEM (SCADA ONLINE)',
     aiReady: 'MULTIMODAL DIAGNOSTIC AI: READY',
@@ -483,7 +483,7 @@ export const translations = {
   es: {
     // Brand & Top bar
     brandName: 'DK AUTOMATIZACIÓN',
-    brandSubtitle: 'INDUSTRIAL IA',
+    brandSubtitle: 'GESTIÓN DE MANTENIMIENTO',
     slogan: 'Diagnostique mejor. Decida más rápido. Reduzca el tiempo de inactividad.',
     systemOnline: 'SISTEMA OPERATIVO (SCADA EN LÍNEA)',
     aiReady: 'IA DIAGNÓSTICA MULTIMODAL: LISTA',
@@ -682,7 +682,7 @@ export const translations = {
   de: {
     // German
     brandName: 'DK AUTOMATISIERUNG',
-    brandSubtitle: 'INDUSTRIE KI',
+    brandSubtitle: 'INSTANDHALTUNGSMANAGEMENT',
     slogan: 'Besser diagnostizieren. Schneller entscheiden. Stillstandszeiten reduzieren.',
     systemOnline: 'BETRIEBSSYSTEM (SCADA ONLINE)',
     aiReady: 'MULTIMODALE DIAGNOSE-KI: BEREIT',
@@ -868,7 +868,7 @@ export const translations = {
   fr: {
     // French
     brandName: 'DK AUTOMATISATION',
-    brandSubtitle: 'IA INDUSTRIELLE',
+    brandSubtitle: 'GESTION DE LA MAINTENANCE',
     slogan: 'Diagnostiquez mieux. Décidez plus vite. Réduisez les arrêts.',
     systemOnline: 'SYSTÈME OPÉRATIONNEL (SCADA EN LIGNE)',
     aiReady: 'IA DIAGNOSTIQUE MULTIMODALE : PRÊTE',
@@ -1054,7 +1054,7 @@ export const translations = {
   it: {
     // Italian
     brandName: 'DK AUTOMAZIONE',
-    brandSubtitle: 'INDUSTRIALE IA',
+    brandSubtitle: 'GESTIONE DELLA MANUTENZIONE',
     slogan: 'Diagnostica meglio. Decidi più velocemente. Riduci i tempi di fermo.',
     systemOnline: 'SISTEMA OPERATIVO (SCADA ONLINE)',
     aiReady: 'IA DIAGNOSTICA MULTIMODALE: PRONTA',
@@ -1240,7 +1240,7 @@ export const translations = {
   zh: {
     // Chinese (Simplified)
     brandName: 'DK 工业自动化',
-    brandSubtitle: '工业 AI',
+    brandSubtitle: '维护管理',
     slogan: '更佳诊断。更快决策。减少停机时间。',
     systemOnline: '系统运行中 (SCADA 在线)',
     aiReady: '多模态智能诊断 AI：就绪',
@@ -1426,7 +1426,7 @@ export const translations = {
   ja: {
     // Japanese
     brandName: 'DK オートメーション',
-    brandSubtitle: '産業用 AI',
+    brandSubtitle: '保全管理',
     slogan: '的確に診断。迅速に決断。ダウンタイムを最小化。',
     systemOnline: '稼働中 (SCADA オンライン)',
     aiReady: 'マルチモーダル診断 AI: 準備完了',

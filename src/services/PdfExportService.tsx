@@ -111,7 +111,7 @@ export class PdfExportService {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(186, 230, 253);
-    doc.text('DK Diagnóstico Industrial IA | "Diagnostique melhor. Decida mais rápido."', margin, 18);
+    doc.text('DK Gestão de Manutenção | "Diagnostique melhor. Decida mais rápido."', margin, 18);
 
     doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184);
@@ -613,7 +613,7 @@ export class PdfExportService {
       doc.setFontSize(6.5);
       doc.setTextColor(...colors.textMuted);
       doc.text(
-        `DK Diagnóstico Industrial IA • Sistema de Apoio à Decisão Técnica • Relatório Confidencial • Gerado em ${dateFormatted}`,
+        `DK Gestão de Manutenção • Sistema de Apoio à Decisão Técnica • Relatório Confidencial • Gerado em ${dateFormatted}`,
         margin,
         pageHeight - 6
       );
