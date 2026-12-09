@@ -1,0 +1,190 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu } from 'lucide-react';
+import { sb, Perms, can, errMsg } from './supabase';
+import { Lang, detectLang } from './i18n';
+import { AppCtx, makeT, useToastState } from './ui';
+import Dashboard from './pages/Dashboard';
+import Secretariat from './pages/Secretariat';
+import Tasks from './pages/Tasks';
+import Clients from './pages/Clients';
+import Admin from './pages/Admin';
+import Org from './pages/Org';
+import UsersPage from './pages/Users';
+
+const ROUTES = [
+  { id: 'dashboard', mod: 'dashboard', icon: LayoutDashboard, label: 'm_dashboard', C: Dashboard },
+  { id: 'secretariat', mod: 'secretariat', icon: Inbox, label: 'm_secretariat', C: Secretariat },
+  { id: 'tasks', mod: 'tasks', icon: ListChecks, label: 'm_tasks', C: Tasks },
+  { id: 'clients', mod: 'clients', icon: Users, label: 'm_clients', C: Clients },
+  { id: 'admin', mod: 'admin', icon: Building2, label: 'm_admin', C: Admin },
+  { id: 'org', mod: null, icon: Network, label: 'm_org', C: Org },
+  { id: 'users', mod: 'users', icon: ShieldCheck, label: 'm_users', C: UsersPage },
+  { id: 'soon', mod: null, icon: Sparkles, label: 'm_soon', C: Soon },
+];
+
+function Logo() {
+  return <div className="logo"><span className="logo-mark">DK</span><span><b>DK INDUSTRIAL 4.0</b></span></div>;
+}
+
+function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  return <div className="langs" role="group" aria-label="Idioma">{(['pt', 'es', 'en'] as Lang[]).map((l) => <button key={l} className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>;
+}
+
+function Login({ lang, setLang, recovery }: { lang: Lang; setLang: (l: Lang) => void; recovery: boolean }) {
+  const { t } = makeT(lang);
+  const [mode, setMode] = useState<'in' | 'up' | 'reset'>(recovery ? 'reset' : 'in');
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [msg, setMsg] = useState<{ kind: string; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault(); setBusy(true); setMsg(null);
+    try {
+      if (mode === 'in') { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; }
+      else if (mode === 'up') {
+        const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: location.origin } });
+        if (error) throw error;
+        if (!data.session) setMsg({ kind: 'ok', text: t('check_email') });
+      } else {
+        const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error;
+        location.hash = ''; location.reload();
+      }
+    } catch (err) { setMsg({ kind: 'err', text: errMsg(err) }); }
+    setBusy(false);
+  };
+  const forgot = async () => {
+    if (!email) { setMsg({ kind: 'err', text: t('email') + ' · ' + t('required') }); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    setMsg(error ? { kind: 'err', text: errMsg(error) } : { kind: 'ok', text: t('reset_sent') });
+  };
+  return (
+    <div className="login-wrap">
+      <form className="login card" onSubmit={submit}>
+        <Logo />
+        <p className="muted">{t('app_sub')}</p>
+        <h1>{mode === 'reset' ? t('set_password') : mode === 'up' ? t('signup_btn') : t('login_title')}</h1>
+        {mode !== 'reset' && <div className="field"><label htmlFor="l_email">{t('email')}</label><input id="l_email" type="email" autoComplete="email" required value={email} onChange={(ev) => setEmail(ev.target.value)} /></div>}
+        <div className="field"><label htmlFor="l_pw">{mode === 'reset' ? t('new_password') : t('password')}</label><input id="l_pw" type="password" minLength={8} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} required value={pw} onChange={(ev) => setPw(ev.target.value)} /></div>
+        {msg && <p className={'msg ' + msg.kind} role="status">{msg.text}</p>}
+        <button className="btn primary block" disabled={busy}>{mode === 'reset' ? t('save') : mode === 'up' ? t('signup_btn') : t('login_btn')}</button>
+        {mode !== 'reset' && <div className="login-links">
+          {mode === 'in' ? <button type="button" className="link" onClick={() => { setMode('up'); setMsg(null); }}>{t('signup_btn')}</button> : <button type="button" className="link" onClick={() => { setMode('in'); setMsg(null); }}>{t('login_btn')}</button>}
+          <button type="button" className="link" onClick={forgot}>{t('forgot')}</button>
+        </div>}
+        {mode === 'up' && <p className="hint">{t('have_invite')}</p>}
+        <LangSwitch lang={lang} setLang={setLang} />
+      </form>
+    </div>
+  );
+}
+
+function Soon() {
+  const ctx = React.useContext(AppCtx);
+  const L = ctx.lang;
+  const items: [string, string, string][] = [
+    ['Financeiro, faturação e tesouraria', 'Finanzas, facturación y tesorería', 'Finance, invoicing and treasury'],
+    ['Comercial: orçamentos, pipeline e propostas', 'Comercial: presupuestos, pipeline y propuestas', 'Sales: quotes, pipeline and proposals'],
+    ['Compras, stock e armazém', 'Compras, stock y almacén', 'Purchasing, stock and warehouse'],
+    ['Engenharia, manutenção e automação (ordens de trabalho)', 'Ingeniería, mantenimiento y automatización (órdenes de trabajo)', 'Engineering, maintenance and automation (work orders)'],
+    ['RH: fichas, férias, ponto e formação', 'RR. HH.: fichas, vacaciones, fichaje y formación', 'HR: records, leave, time tracking and training'],
+    ['Upload de documentos e assinatura', 'Subida de documentos y firma', 'Document upload and signature'],
+    ['DK AI: assistente sobre os dados da empresa', 'DK AI: asistente sobre los datos de la empresa', 'DK AI: assistant over company data'],
+    ['Comunicação interna, portal do cliente e BI', 'Comunicación interna, portal del cliente y BI', 'Internal chat, client portal and BI'],
+  ];
+  const i = L === 'pt' ? 0 : L === 'es' ? 1 : 2;
+  return (
+    <div className="page">
+      <div className="page-head"><h1>{ctx.t('m_soon')}</h1></div>
+      <div className="card"><p className="muted">{ctx.t('phase_soon')}</p><ol className="soon">{items.map((x, k) => <li key={k}><span className="badge b-grey">{k < 3 ? 'Fase 2' : k < 6 ? 'Fase 3' : 'Fase 4'}</span> {x[i]}</li>)}</ol></div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [lang, setLangS] = useState<Lang>(detectLang());
+  const setLang = (l: Lang) => { localStorage.setItem('dk_erp_lang', l); setLangS(l); document.documentElement.lang = l; };
+  const [session, setSession] = useState<any>(undefined);
+  const [recovery, setRecovery] = useState(false);
+  const [boot, setBoot] = useState<any>(null);
+  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [] });
+  const [route, setRoute] = useState<string>(() => location.hash.replace('#/', '') || 'dashboard');
+  const [nav, setNav] = useState(false);
+  const { toast, view: toasts } = useToastState();
+  const { t, e } = makeT(lang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    sb.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') setRecovery(true); setSession(s); });
+    const h = () => { const r = location.hash.replace('#/', ''); if (r && !r.includes('access_token')) setRoute(r); };
+    window.addEventListener('hashchange', h);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener('hashchange', h); };
+  }, []);
+
+  const reloadRefs = useCallback(async (cid?: string) => {
+    const id = cid || boot?.company?.id; if (!id) return;
+    const [d, m, c, s] = await Promise.all([
+      sb.from('erp_departments').select('*').eq('company_id', id).order('code'),
+      sb.from('erp_members').select('*').eq('company_id', id).order('full_name'),
+      sb.from('erp_clients').select('id,name,is_demo').eq('company_id', id).order('name'),
+      sb.from('erp_suppliers').select('id,name,is_demo').eq('company_id', id).order('name'),
+    ]);
+    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [] });
+  }, [boot?.company?.id]);
+
+  useEffect(() => {
+    if (!session) { setBoot(null); return; }
+    (async () => {
+      setBoot({ loading: true });
+      await sb.rpc('erp_claim_membership');
+      const { data: comps } = await sb.from('erp_companies').select('*').order('created_at').limit(1);
+      const company = comps?.[0];
+      if (!company) { setBoot({ none: true }); return; }
+      const [{ data: me }, { data: p }] = await Promise.all([
+        sb.from('erp_members').select('*').eq('company_id', company.id).eq('user_id', session.user.id).maybeSingle(),
+        sb.rpc('erp_my_permissions', { p_company: company.id }),
+      ]);
+      if (!me || me.status !== 'active') { setBoot({ none: true }); return; }
+      const perms: Perms = { owner: !!me.is_owner, set: new Set((p || []).map((x: any) => `${x.module}:${x.action}`)) };
+      setBoot({ company, me, perms });
+      await reloadRefs(company.id);
+    })();
+  }, [session?.user?.id]);
+
+  const go = (r: string) => { location.hash = '#/' + r; setRoute(r); setNav(false); window.scrollTo(0, 0); };
+
+  if (session === undefined) return <div className="splash">…</div>;
+  if (!session || recovery) return <Login lang={lang} setLang={(l) => setLang(l)} recovery={recovery} />;
+  if (!boot || boot.loading) return <div className="splash">{t('loading')}</div>;
+  if (boot.none) return (
+    <div className="login-wrap"><div className="login card"><Logo /><h1>{t('no_access')}</h1><p>{t('no_access_txt')}</p><p className="strong">{session.user.email}</p>
+      <button className="btn ghost block" onClick={() => sb.auth.signOut()}><LogOut size={16} aria-hidden="true" /> {t('logout')}</button><LangSwitch lang={lang} setLang={setLang} /></div></div>
+  );
+
+  const visible = ROUTES.filter((r) => !r.mod || can(boot.perms, r.mod, 'view'));
+  const cur = visible.find((r) => r.id === route) || visible[0];
+  const ctx = { lang, t, e, company: boot.company, me: boot.me, perms: boot.perms, userId: session.user.id, ...refs, reloadRefs: () => reloadRefs(), toast, go };
+  const Page = cur.C;
+
+  return (
+    <AppCtx.Provider value={ctx}>
+      <div className={'shell' + (nav ? ' nav-open' : '')}>
+        <aside className="side">
+          <Logo />
+          <nav aria-label="Menu">{visible.map((r) => { const I = r.icon; return <a key={r.id} href={'#/' + r.id} className={cur.id === r.id ? 'on' : ''} aria-current={cur.id === r.id ? 'page' : undefined} onClick={(ev) => { ev.preventDefault(); go(r.id); }}><I size={18} aria-hidden="true" /> {t(r.label)}</a>; })}</nav>
+          <div className="side-foot">
+            <div className="me"><span className="avatar" aria-hidden="true">{(boot.me.full_name || '?').slice(0, 1)}</span><span><b>{boot.me.full_name}</b><br /><span className="small">{boot.me.email}</span></span></div>
+            <LangSwitch lang={lang} setLang={setLang} />
+            <button className="btn side-btn" onClick={() => sb.auth.signOut()}><LogOut size={16} aria-hidden="true" /> {t('logout')}</button>
+          </div>
+        </aside>
+        <div className="scrim" onClick={() => setNav(false)} />
+        <main className="main">
+          <header className="topbar"><button className="icon-btn menu-btn" aria-label="Menu" onClick={() => setNav(!nav)}><Menu size={20} /></button><span className="strong">{t(cur.label)}</span></header>
+          <Page key={cur.id} />
+        </main>
+      </div>
+      {toasts}
+    </AppCtx.Provider>
+  );
+}
