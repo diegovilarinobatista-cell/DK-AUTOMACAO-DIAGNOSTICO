@@ -85,7 +85,7 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:#7d7a74}
 </div>
 <script>
 // Cole aqui os links de checkout da Hotmart quando o produto for aprovado:
-var HOTMART={pt:"",es:""};
+var HOTMART={pt:"https://pay.hotmart.com/N108878338B",es:"https://pay.hotmart.com/O108878469K"};
 (function(){
  var meta={pt:{back:"Todos os links",title:'Curso Manutenção 4.0 com IA · Diego | Automação & Gestão',html:"pt-BR"},es:{back:"Todos los enlaces",title:'Curso Mantenimiento 4.0 con IA · Diego | Automatización y Gestión',html:"es"}};
  Object.keys(HOTMART).forEach(function(k){if(HOTMART[k]){document.querySelectorAll('[data-buy="'+k+'"]').forEach(function(a){a.href=HOTMART[k];a.target="_blank";a.rel="noopener"});document.querySelectorAll('[data-soon="'+k+'"]').forEach(function(p){p.remove()})}});
