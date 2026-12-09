@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Curso Manutenção 4.0 com IA · Diego | Automação & Gestão</title>
+<meta name="description" content="O método que reduz o tempo de máquina parada: diagnóstico de falhas, inversores, MTBF/MTTR/OEE e IA no chão de fábrica.">
+<meta property="og:title" content="Curso Manutenção 4.0 com IA — Diego Vilariño">
+<meta property="og:description" content="Do alarme à solução: diagnóstico de falhas, inversores, indicadores e IA no chão de fábrica.">
+<meta property="og:image" content="https://diego-vilarino.vercel.app/curso/capa-pt.webp">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161616'/%3E%3Ctext x='32' y='42' font-family='Arial Black,Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%23d9b45a'%3EDK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#151515;--card:#1f1f1f;--line:rgba(255,255,255,.09);--ink:#f3f1ec;--muted:#a8a59f;--gold:#d9b45a;--red:#f87171}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px}
+.lang{display:flex;gap:4px;background:#1f1f1f;border:1px solid var(--line);border-radius:99px;padding:4px}
+.lang button{border:0;background:transparent;color:var(--muted);font:700 12.5px Montserrat,sans-serif;padding:7px 12px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--gold);color:#1a1405}
+section[data-lang]{display:none}section[data-lang].on{display:block}
+.hero{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:start;margin-top:24px}
+.hero .cover{width:100%;height:auto;border-radius:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);border:1px solid rgba(217,180,90,.3)}
+.kicker{font-weight:800;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 46px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 0}h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:16.5px;font-weight:600;color:#e3dfd6;margin:14px 0 0}
+.price{margin-top:16px}.price b{font:400 40px/1 Anton,sans-serif;color:#fff}.price small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:14px;padding:16px 18px;margin-top:14px;font-size:17px}
+.btn.p{background:var(--gold);color:#1a1405;box-shadow:0 10px 30px rgba(217,180,90,.25)}
+.soon{font-size:12.5px;color:var(--muted);margin:8px 0 0;text-align:center}
+h2{font:400 26px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:44px 0 14px;display:flex;align-items:center;gap:12px}
+h2:after{content:"";flex:1;height:1px;background:var(--line)}
+ul{list-style:none;margin:0;padding:0}
+.pains{display:grid;gap:10px}.pains li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:12px 14px;font-weight:600}
+.mods{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mods li{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mods li span{font:400 26px/1 Anton,sans-serif;color:var(--gold);flex:none;width:40px}
+.mods b{font-size:16px}.mods p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.gets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gets li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px 11px 36px;position:relative;font-weight:600;font-size:14.5px}
+.gets li:before{content:"✓";position:absolute;left:13px;color:var(--gold);font-weight:800}
+.who{display:flex;flex-wrap:wrap;gap:8px}.who span{border:1px solid rgba(217,180,90,.4);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13.5px}
+.inst{display:flex;gap:16px;align-items:center;background:linear-gradient(180deg,#24201a,#1c1a16);border:1px solid rgba(217,180,90,.35);border-radius:16px;padding:16px}
+.inst img{width:96px;height:auto;flex:none}.inst p{margin:0;font-size:15px}
+.guar{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.guar p{margin:4px 0 0;color:var(--muted)}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--muted);margin:8px 0 0}
+.cta{margin-top:40px;text-align:center;background:var(--card);border:1px solid rgba(217,180,90,.45);border-radius:20px;padding:26px 18px}
+.cta h3{font:400 32px/1.1 Anton,sans-serif;text-transform:uppercase;margin:0}
+.note{font-size:12px;color:#7d7a74;text-align:center;margin-top:18px}
+footer{margin-top:16px;text-align:center;font-size:12px;color:#7d7a74}
+@media (max-width:560px){.hero{grid-template-columns:1fr}.hero .cover{width:62%;margin:0 auto;display:block}h1{font-size:40px}.gets{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="/" data-back>‹ <span>Todos os links</span></a>
+<div class="lang" role="group" aria-label="Idioma"><button type="button" data-set="pt" aria-pressed="true">PT</button><button type="button" data-set="es" aria-pressed="false">ES</button></div></div>
+<section data-lang="pt" lang="pt-BR">
+<div class="hero"><img class="cover" src="/curso/capa-pt.webp" alt="" width="420" height="594"><div>
+<div class="kicker">Curso online · Apostila + exercícios + certificado</div><h1>Manutenção 4.0 <em>com IA</em></h1><p class="lead">Do alarme à solução: o método que reduz o tempo de máquina parada, com inversores, indicadores e inteligência artificial usada do jeito certo.</p>
+<div class="price"><b>R$ 147</b><small>Pagamento único · acesso imediato · parcelamento pela Hotmart</small></div><a class="btn p" data-buy="pt" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quero%20o%20curso%20Manuten%C3%A7%C3%A3o%204.0%20com%20IA">Quero me inscrever</a><p class="soon" data-soon="pt">Inscrições pela Hotmart em breve. Clique para entrar na lista e ser avisado primeiro.</p></div></div>
+<h2>Você se reconhece?</h2><ul class="pains"><li>A máquina para e você não sabe por onde começar.</li><li>A mesma falha volta toda semana.</li><li>O inversor mostra um código e ninguém entende.</li><li>Você já perguntou à IA e recebeu uma resposta convincente… e errada.</li></ul>
+<h2>O que você vai aprender</h2><ol class="mods"><li><span>01</span><div><b>Fundamentos da Manutenção 4.0</b><p>Custo real da parada, tipos de manutenção, onde a IA ajuda e as cinco regras de ouro de segurança.</p></div></li><li><span>02</span><div><b>Método de diagnóstico em 5 passos</b><p>Observar, isolar, levantar hipóteses, testar e registrar. Fato confirmado × hipótese, 5 Porquês e Ishikawa.</p></div></li><li><span>03</span><div><b>Diagnóstico elétrico e de automação</b><p>Multímetro com segurança, sensores PNP/NPN, CLP, intertravamentos, contatores e proteções.</p></div></li><li><span>04</span><div><b>Inversores de frequência na prática</b><p>Parâmetros essenciais e as falhas mais comuns: sobrecorrente, sobretensão, subtensão, falha à terra e mais.</p></div></li><li><span>05</span><div><b>Indicadores que mudam decisões</b><p>MTBF, MTTR, disponibilidade e OEE com exemplos resolvidos, Pareto e plano preventivo.</p></div></li><li><span>06</span><div><b>IA no chão de fábrica</b><p>O modelo de pergunta que funciona, como conferir a resposta, fotos de IHM e privacidade.</p></div></li><li><span>07</span><div><b>Estudo de caso e projeto final</b><p>Um caso real resolvido passo a passo e um projeto para aplicar na sua máquina.</p></div></li></ol>
+<h2>O que você recebe</h2><ul class="gets"><li>Apostila completa em PDF (22 páginas)</li><li>7 módulos com exemplos reais de fábrica</li><li>Exercícios com gabarito comentado</li><li>Prova final de 20 questões</li><li>Certificado de conclusão</li><li>Checklist de diagnóstico para imprimir</li><li>Modelo de pergunta para usar IA no diagnóstico</li></ul>
+<h2>Para quem é</h2><div class="who"><span>Técnicos de manutenção</span><span>Eletricistas industriais</span><span>Supervisores de manutenção</span><span>Estudantes de automação</span><span>Pequenas indústrias</span></div>
+<h2>Quem ensina</h2><div class="inst"><img src="/diego.webp" alt="" width="640" height="822"><p><b>Diego Vilariño Batista</b> passou 18 anos no Grupo 3 Corações, de auxiliar de produção a supervisor de manutenção. Formado em automação industrial, fundou a DK Automação Industrial e criou o app DK Gestão de Manutenção.</p></div>
+<div class="guar"><b>🛡 Garantia de 7 dias</b><p>Se o curso não for para você, peça o reembolso em até 7 dias pela própria Hotmart.</p></div>
+<h2>Perguntas frequentes</h2><div class="faq"><details><summary>O curso tem vídeo?</summary><p>Esta edição é em formato de apostila com exercícios, para estudar no seu ritmo, no celular ou impresso.</p></details><details><summary>Preciso saber programar CLP?</summary><p>Não. Basta ter noções de elétrica. O curso foca em diagnóstico e manutenção.</p></details><details><summary>Quais marcas de inversor?</summary><p>O método serve para qualquer marca (WEG, Siemens, ABB, Schneider, Danfoss…). Os códigos de cada modelo devem ser conferidos no manual.</p></details><details><summary>Recebo certificado?</summary><p>Sim, ao concluir o curso e a prova final.</p></details></div>
+<div class="cta"><h3>Pronto para parar menos?</h3><div class="price"><b>R$ 147</b></div><a class="btn p" data-buy="pt" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quero%20o%20curso%20Manuten%C3%A7%C3%A3o%204.0%20com%20IA">Quero me inscrever</a><p class="soon" data-soon="pt">Inscrições pela Hotmart em breve. Clique para entrar na lista e ser avisado primeiro.</p></div>
+<p class="note">Este curso não substitui treinamento de segurança nem os manuais dos fabricantes.</p>
+</section>
+<section data-lang="es" lang="es">
+<div class="hero"><img class="cover" src="/curso/capa-es.webp" alt="" width="420" height="594"><div>
+<div class="kicker">Curso online · Manual + ejercicios + certificado</div><h1>Mantenimiento 4.0 <em>con IA</em></h1><p class="lead">De la alarma a la solución: el método que reduce el tiempo de máquina parada, con variadores, indicadores e inteligencia artificial bien utilizada.</p>
+<div class="price"><b>47 €</b><small>Pago único · acceso inmediato · pago seguro con Hotmart</small></div><a class="btn p" data-buy="es" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quiero%20el%20curso%20Mantenimiento%204.0%20con%20IA">Quiero inscribirme</a><p class="soon" data-soon="es">Inscripciones en Hotmart muy pronto. Haz clic para apuntarte a la lista y enterarte el primero.</p></div></div>
+<h2>¿Te suena?</h2><ul class="pains"><li>La máquina se para y no sabes por dónde empezar.</li><li>La misma avería vuelve cada semana.</li><li>El variador muestra un código y nadie lo entiende.</li><li>Ya le preguntaste a la IA y te dio una respuesta convincente… y equivocada.</li></ul>
+<h2>Lo que vas a aprender</h2><ol class="mods"><li><span>01</span><div><b>Fundamentos del Mantenimiento 4.0</b><p>Coste real de la parada, tipos de mantenimiento, dónde ayuda la IA y las cinco reglas de oro de seguridad.</p></div></li><li><span>02</span><div><b>Método de diagnóstico en 5 pasos</b><p>Observar, aislar, plantear hipótesis, probar y registrar. Dato confirmado × hipótesis, 5 porqués e Ishikawa.</p></div></li><li><span>03</span><div><b>Diagnóstico eléctrico y de automatización</b><p>Multímetro con seguridad, sensores PNP/NPN, PLC, enclavamientos, contactores y protecciones.</p></div></li><li><span>04</span><div><b>Variadores de frecuencia en la práctica</b><p>Parámetros esenciales y las averías más comunes: sobreintensidad, sobretensión, subtensión, fallo a tierra y más.</p></div></li><li><span>05</span><div><b>Indicadores que cambian decisiones</b><p>MTBF, MTTR, disponibilidad y OEE con ejemplos resueltos, Pareto y plan preventivo.</p></div></li><li><span>06</span><div><b>IA a pie de fábrica</b><p>El modelo de pregunta que funciona, cómo comprobar la respuesta, fotos de la HMI y privacidad.</p></div></li><li><span>07</span><div><b>Caso práctico y proyecto final</b><p>Un caso real resuelto paso a paso y un proyecto para aplicar en tu máquina.</p></div></li></ol>
+<h2>Lo que recibes</h2><ul class="gets"><li>Manual completo en PDF (22 páginas)</li><li>7 módulos con ejemplos reales de fábrica</li><li>Ejercicios con soluciones comentadas</li><li>Examen final de 20 preguntas</li><li>Certificado de finalización</li><li>Checklist de diagnóstico para imprimir</li><li>Modelo de pregunta para usar la IA en el diagnóstico</li></ul>
+<h2>Para quién es</h2><div class="who"><span>Técnicos de mantenimiento</span><span>Electricistas industriales</span><span>Jefes de mantenimiento</span><span>Estudiantes de automatización</span><span>Pequeñas industrias</span></div>
+<h2>Quién enseña</h2><div class="inst"><img src="/diego.webp" alt="" width="640" height="822"><p><b>Diego Vilariño Batista</b> pasó 18 años en el Grupo 3 Corações (Brasil), de auxiliar de producción a supervisor de mantenimiento. Formado en automatización industrial, fundó DK Automação Industrial y creó la app DK Gestão de Manutenção.</p></div>
+<div class="guar"><b>🛡 Garantía de 7 días</b><p>Si el curso no es para ti, pide el reembolso en un plazo de 7 días a través de Hotmart.</p></div>
+<h2>Preguntas frecuentes</h2><div class="faq"><details><summary>¿El curso tiene vídeos?</summary><p>Esta edición es en formato manual con ejercicios, para estudiar a tu ritmo, en el móvil o impreso.</p></details><details><summary>¿Necesito saber programar PLC?</summary><p>No. Basta con nociones de electricidad. El curso se centra en diagnóstico y mantenimiento.</p></details><details><summary>¿Qué marcas de variador?</summary><p>El método sirve para cualquier marca (Siemens, ABB, Schneider, Danfoss, WEG…). Los códigos de cada modelo deben comprobarse en el manual.</p></details><details><summary>¿Recibo certificado?</summary><p>Sí, al completar el curso y el examen final.</p></details></div>
+<div class="cta"><h3>¿Listo para parar menos?</h3><div class="price"><b>47 €</b></div><a class="btn p" data-buy="es" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quiero%20el%20curso%20Mantenimiento%204.0%20con%20IA">Quiero inscribirme</a><p class="soon" data-soon="es">Inscripciones en Hotmart muy pronto. Haz clic para apuntarte a la lista y enterarte el primero.</p></div>
+<p class="note">Este curso no sustituye la formación en prevención de riesgos ni los manuales de los fabricantes.</p>
+</section>
+<footer>© DK Automação Industrial · Madrid · España</footer>
+</div>
+<script>
+// Cole aqui os links de checkout da Hotmart quando o produto for aprovado:
+var HOTMART={pt:"",es:""};
+(function(){
+ var meta={pt:{back:"Todos os links",title:'Curso Manutenção 4.0 com IA · Diego | Automação & Gestão',html:"pt-BR"},es:{back:"Todos los enlaces",title:'Curso Mantenimiento 4.0 con IA · Diego | Automatización y Gestión',html:"es"}};
+ Object.keys(HOTMART).forEach(function(k){if(HOTMART[k]){document.querySelectorAll('[data-buy="'+k+'"]').forEach(function(a){a.href=HOTMART[k];a.target="_blank";a.rel="noopener"});document.querySelectorAll('[data-soon="'+k+'"]').forEach(function(p){p.remove()})}});
+ function set(l){if(!meta[l])l="pt";document.querySelectorAll("section[data-lang]").forEach(function(s){s.classList.toggle("on",s.dataset.lang===l)});
+  document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.set===l?"true":"false")});
+  document.querySelector("[data-back] span").textContent=meta[l].back;document.title=meta[l].title;document.documentElement.lang=meta[l].html;
+  try{localStorage.setItem("dk_lang",l)}catch(e){}}
+ document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.set);window.scrollTo(0,0)})});
+ var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("dk_lang")}catch(e){}
+ var n=(navigator.language||"pt").slice(0,2).toLowerCase();set(q||s||(n==="es"?"es":"pt"));
+})();
+</script></body></html>
