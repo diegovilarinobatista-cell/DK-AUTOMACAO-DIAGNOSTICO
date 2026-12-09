@@ -50,11 +50,26 @@ h2:after{content:"";flex:1;height:1px;background:var(--line)}
 .btn.p{background:var(--gold);color:#1a1405}
 .btn.s{border:1px solid var(--line);background:#191919}
 footer{margin-top:28px;text-align:center;font-size:12px;color:#7d7a74}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lang{display:flex;gap:4px;background:#1f1f1f;border:1px solid var(--line);border-radius:99px;padding:4px}
+.lang button{border:0;background:transparent;color:var(--muted);font:700 12.5px Montserrat,sans-serif;letter-spacing:.06em;padding:7px 11px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--gold);color:#1a1405}
+.lang button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+section[data-lang]{display:none}section[data-lang].on{display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="/">‹ Todos os links</a>
+<div class="top">
+ <a class="back" href="/" data-back>‹ <span>Todos os links</span></a>
+ <div class="lang" role="group" aria-label="Idioma / Language">
+  <button type="button" data-set="pt" aria-pressed="true">PT</button>
+  <button type="button" data-set="es" aria-pressed="false">ES</button>
+  <button type="button" data-set="en" aria-pressed="false">EN</button>
+ </div>
+</div>
+
+<section data-lang="pt" lang="pt-BR" class="on">
 
 <div class="hero">
  <img src="/diego.webp" alt="Diego Vilariño Batista" width="640" height="822">
@@ -108,7 +123,141 @@ footer{margin-top:28px;text-align:center;font-size:12px;color:#7d7a74}
  <a class="btn s" href="https://www.instagram.com/diego_automacao_gestao/" target="_blank" rel="noopener">Instagram @diego_automacao_gestao</a>
 </div>
 
+</section>
+
+<section data-lang="es" lang="es-ES">
+
+<div class="hero">
+ <img src="/diego.webp" alt="Diego Vilariño Batista" width="640" height="822">
+ <div>
+  <div class="kicker">El problema que resuelvo</div>
+  <h1>Menos máquina <em>parada</em>.</h1>
+ </div>
+</div>
+<p class="lead">Ayudo a técnicos e industrias a reducir el tiempo de máquina parada con automatización, datos e IA.</p>
+
+<h2>El dolor</h2>
+<ul class="pains">
+ <li>La máquina se para y nadie sabe por dónde empezar<small>El código de error aparece en la HMI, pero el manual está lejos y el técnico con más experiencia no está en el turno.</small></li>
+ <li>La misma avería vuelve una y otra vez<small>Sin historial, cada parada se trata como si fuera la primera y la causa raíz nunca aparece.</small></li>
+ <li>El mantenimiento vive en hojas de cálculo y en la memoria de las personas<small>Los preventivos se retrasan, las órdenes de trabajo se pierden y nadie conoce de verdad el MTBF, el MTTR ni el OEE.</small></li>
+ <li>Los variadores y la automatización parecen una caja negra<small>Parametrizar un variador o entender una alarma exige llamar a alguien de fuera, y eso cuesta tiempo y dinero.</small></li>
+</ul>
+
+<h2>Cómo lo resuelvo</h2>
+<div class="cards">
+ <div class="card"><div class="n">01</div><b>Diagnóstico de averías con IA</b><p>Indicas la máquina, el código de error y los síntomas, y envías una foto de la HMI. Recibes un análisis que separa hecho confirmado, hipótesis y prueba necesaria, con pruebas guiadas e informe en PDF.</p><a class="go" href="https://dk-diagnostico-ia-dkautodriveconfig.vercel.app/" target="_blank" rel="noopener">Conocer DK Gestão de Manutenção ›</a></div>
+ <div class="card"><div class="n">02</div><b>Gestión del mantenimiento sin hojas de cálculo</b><p>Registro de máquinas, historial de averías, planificador de preventivos y órdenes de trabajo, con indicadores de MTBF, MTTR y OEE en un solo lugar.</p><a class="go" href="https://dk-diagnostico-ia-dkautodriveconfig.vercel.app/" target="_blank" rel="noopener">Ver la app ›</a></div>
+ <div class="card"><div class="n">03</div><b>Variadores de frecuencia sin misterio</b><p>Guía de configuración y parámetros de variadores industriales en el móvil, para que el técnico lo resuelva a pie de máquina.</p><a class="go" href="https://play.google.com/store/apps/details?id=dkautomacao.autodrive.com" target="_blank" rel="noopener">Descargar DK AutoDrive Config ›</a></div>
+ <div class="card"><div class="n">04</div><b>Formación en automatización</b><p>Cursos prácticos para quien quiere entender de verdad la automatización industrial y residencial.</p><a class="go" href="https://go.hotmart.com/H102725927E" target="_blank" rel="sponsored noopener">Curso de Automatización Industrial (en portugués) ›</a></div>
+</div>
+
+<h2>Para quién es</h2>
+<div class="who">
+ <span>Técnicos de mantenimiento</span><span>Electricistas industriales</span><span>Jefes de mantenimiento</span><span>Ingenieros de fiabilidad</span><span>Pequeñas y medianas industrias</span>
+</div>
+
+<h2>Por qué yo</h2>
+<div class="story">
+ <p>Pasé <b>18 años en el Grupo 3 Corações</b>, en Brasil. Entré como auxiliar de producción y llegué a <b>supervisor de mantenimiento</b>, viajando por varias fábricas y estados.</p>
+ <p>Tengo formación técnica y universitaria en <b>automatización industrial</b>. En 2020 fundé <b>DK Automação Industrial</b> y hoy, desde Madrid, convierto lo que viví a pie de fábrica en herramientas digitales.</p>
+ <p>Sé lo que es una línea parada de madrugada con la producción esperando. Las herramientas que creo nacieron de esa presión.</p>
+</div>
+
+<h2>Cómo empezar</h2>
+<ol class="steps">
+ <li>Cuéntame qué máquina o proceso se para más en tu fábrica.</li>
+ <li>Te indico la herramienta adecuada: diagnóstico, gestión o automatización.</li>
+ <li>Empiezas a medir y a reducir el tiempo de parada.</li>
+</ol>
+
+<div class="cta">
+ <h3>¿Se te ha parado la máquina?</h3>
+ <p>Habla conmigo o prueba ahora la app de diagnóstico.</p>
+ <a class="btn p" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quiero%20reducir%20el%20tiempo%20de%20m%C3%A1quina%20parada">✉ Hablar con Diego</a>
+ <a class="btn s" href="https://dk-diagnostico-ia-dkautodriveconfig.vercel.app/" target="_blank" rel="noopener">Probar DK Gestão de Manutenção</a>
+ <a class="btn s" href="https://www.instagram.com/diego_automacao_gestao/" target="_blank" rel="noopener">Instagram @diego_automacao_gestao</a>
+</div>
+</section>
+
+<section data-lang="en" lang="en">
+
+<div class="hero">
+ <img src="/diego.webp" alt="Diego Vilariño Batista" width="640" height="822">
+ <div>
+  <div class="kicker">The problem I solve</div>
+  <h1>Less machine <em>downtime</em>.</h1>
+ </div>
+</div>
+<p class="lead">I help technicians and manufacturers cut machine downtime with automation, data and AI.</p>
+
+<h2>The pain</h2>
+<ul class="pains">
+ <li>The machine stops and nobody knows where to start<small>The error code shows on the HMI, but the manual is far away and the most experienced technician isn't on shift.</small></li>
+ <li>The same failure keeps coming back<small>With no history, every stop is treated like the first one and the root cause never surfaces.</small></li>
+ <li>Maintenance lives in spreadsheets and in people's heads<small>Preventive tasks slip, work orders get lost and nobody really knows the MTBF, MTTR or OEE.</small></li>
+ <li>Drives and automation feel like a black box<small>Setting up a drive or understanding an alarm means calling someone in, and that costs time and money.</small></li>
+</ul>
+
+<h2>How I solve it</h2>
+<div class="cards">
+ <div class="card"><div class="n">01</div><b>AI-assisted fault diagnosis</b><p>Enter the machine, the error code and the symptoms, and send a photo of the HMI. You get an analysis that separates confirmed facts, hypotheses and required tests, with guided tests and a PDF report.</p><a class="go" href="https://dk-diagnostico-ia-dkautodriveconfig.vercel.app/" target="_blank" rel="noopener">Discover DK Gestão de Manutenção ›</a></div>
+ <div class="card"><div class="n">02</div><b>Maintenance management without spreadsheets</b><p>Machine register, failure history, preventive scheduler and work orders, with MTBF, MTTR and OEE in one place.</p><a class="go" href="https://dk-diagnostico-ia-dkautodriveconfig.vercel.app/" target="_blank" rel="noopener">See the app ›</a></div>
+ <div class="card"><div class="n">03</div><b>Variable frequency drives made simple</b><p>A setup and parameter guide for industrial drives on your phone, so technicians can fix it on the shop floor.</p><a class="go" href="https://play.google.com/store/apps/details?id=dkautomacao.autodrive.com" target="_blank" rel="noopener">Get DK AutoDrive Config ›</a></div>
+ <div class="card"><div class="n">04</div><b>Automation training</b><p>Hands-on courses for anyone who wants to truly understand industrial and home automation.</p><a class="go" href="https://go.hotmart.com/H102725927E" target="_blank" rel="sponsored noopener">Industrial Automation Course (in Portuguese) ›</a></div>
+</div>
+
+<h2>Who it's for</h2>
+<div class="who">
+ <span>Maintenance technicians</span><span>Industrial electricians</span><span>Maintenance supervisors</span><span>Reliability engineers</span><span>Small and mid-sized manufacturers</span>
+</div>
+
+<h2>Why me</h2>
+<div class="story">
+ <p>I spent <b>18 years at Grupo 3 Corações</b> in Brazil. I started as a production assistant and became a <b>maintenance supervisor</b>, travelling across plants and states.</p>
+ <p>I hold technical and university training in <b>industrial automation</b>. In 2020 I founded <b>DK Automação Industrial</b>, and today, from Madrid, I turn what I lived on the shop floor into digital tools.</p>
+ <p>I know what a line down in the middle of the night feels like, with production waiting. The tools I build were born from that pressure.</p>
+</div>
+
+<h2>How to start</h2>
+<ol class="steps">
+ <li>Tell me which machine or process stops the most in your plant.</li>
+ <li>I'll point you to the right tool: diagnosis, management or automation.</li>
+ <li>You start measuring and reducing downtime.</li>
+</ol>
+
+<div class="cta">
+ <h3>Machine down?</h3>
+ <p>Talk to me or try the diagnosis app now.</p>
+ <a class="btn p" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=I%20want%20to%20reduce%20machine%20downtime">✉ Talk to Diego</a>
+ <a class="btn s" href="https://dk-diagnostico-ia-dkautodriveconfig.vercel.app/" target="_blank" rel="noopener">Try DK Gestão de Manutenção</a>
+ <a class="btn s" href="https://www.instagram.com/diego_automacao_gestao/" target="_blank" rel="noopener">Instagram @diego_automacao_gestao</a>
+</div>
+</section>
+
 <footer>© DK Automação Industrial · Madrid · España</footer>
 </div>
+<script>
+(function(){
+ var meta={
+  pt:{back:"Todos os links",title:"Menos máquina parada · Diego | Automação & Gestão",html:"pt-BR"},
+  es:{back:"Todos los enlaces",title:"Menos máquina parada · Diego | Automatización y Gestión",html:"es"},
+  en:{back:"All links",title:"Less machine downtime · Diego | Automation & Management",html:"en"}
+ };
+ function set(l){
+  if(!meta[l]) l="pt";
+  document.querySelectorAll("section[data-lang]").forEach(function(s){s.classList.toggle("on",s.dataset.lang===l)});
+  document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.set===l?"true":"false")});
+  document.querySelector("[data-back] span").textContent=meta[l].back;
+  document.title=meta[l].title; document.documentElement.lang=meta[l].html;
+  try{localStorage.setItem("dk_lang",l)}catch(e){}
+ }
+ document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.set);window.scrollTo(0,0)})});
+ var q=new URLSearchParams(location.search).get("lang"),saved=null;
+ try{saved=localStorage.getItem("dk_lang")}catch(e){}
+ var nav=(navigator.language||"pt").slice(0,2).toLowerCase();
+ set(q||saved||(nav==="es"?"es":nav==="en"?"en":"pt"));
+})();
+</script>
 </body>
 </html>
