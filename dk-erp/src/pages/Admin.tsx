@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { useApp, Tabs } from '../ui';
+import { useApp, Tabs, Modal } from '../ui';
+import { Attachments } from '../files';
 import { CrudTable, Field } from '../crud';
 
 export default function Admin() {
   const { t, reloadRefs } = useApp();
   const [tab, setTab] = useState('contracts');
+  const [doc, setDoc] = useState<any>(null);
   const contracts: Field[] = [
     { key: 'title', label: t('title'), required: true, list: true, full: true },
     { key: 'counterparty_type', label: t('counterparty'), type: 'select', group: 'counterparty_type', required: true, def: 'client', list: true },
@@ -55,7 +57,8 @@ export default function Admin() {
       {tab === 'contracts' && <CrudTable key="c" table="erp_contracts" module="admin" fields={contracts} filterKey="status" order="end_date" asc />}
       {tab === 'suppliers' && <CrudTable key="s" table="erp_suppliers" module="admin" fields={suppliers} order="name" asc onChanged={reloadRefs} />}
       {tab === 'assets' && <CrudTable key="a" table="erp_assets" module="admin" fields={assets} filterKey="status" order="name" asc />}
-      {tab === 'documents' && <><p className="muted hint-bar">{t('docs_hint')}</p><CrudTable key="d" table="erp_documents" module="admin" fields={documents} filterKey="folder" /></>}
+      {tab === 'documents' && <><p className="muted hint-bar">{t('docs_hint')}</p><CrudTable key="d" table="erp_documents" module="admin" fields={documents} filterKey="folder" onOpen={(r) => setDoc(r)} /></>}
+      {doc && <Modal title={doc.title} onClose={() => setDoc(null)}>{doc.notes && <p className="prewrap">{doc.notes}</p>}{doc.reference && <p><a href={/^https?:/.test(doc.reference) ? doc.reference : '#'} target="_blank" rel="noopener">{doc.reference}</a></p>}<Attachments module="admin" entity="document" entityId={doc.id} /></Modal>}
     </div>
   );
 }

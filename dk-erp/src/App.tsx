@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu } from 'lucide-react';
+import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser } from 'lucide-react';
 import { sb, Perms, can, errMsg } from './supabase';
 import { Lang, detectLang } from './i18n';
 import { AppCtx, makeT, useToastState } from './ui';
@@ -10,6 +10,13 @@ import Clients from './pages/Clients';
 import Admin from './pages/Admin';
 import Org from './pages/Org';
 import UsersPage from './pages/Users';
+import Finance from './pages/Finance';
+import Sales from './pages/Sales';
+import Marketing from './pages/Marketing';
+import HR from './pages/HR';
+import Purchasing from './pages/Purchasing';
+import Inventory from './pages/Inventory';
+import Me from './pages/Me';
 
 const ROUTES = [
   { id: 'dashboard', mod: 'dashboard', icon: LayoutDashboard, label: 'm_dashboard', C: Dashboard },
@@ -17,8 +24,15 @@ const ROUTES = [
   { id: 'tasks', mod: 'tasks', icon: ListChecks, label: 'm_tasks', C: Tasks },
   { id: 'clients', mod: 'clients', icon: Users, label: 'm_clients', C: Clients },
   { id: 'admin', mod: 'admin', icon: Building2, label: 'm_admin', C: Admin },
+  { id: 'finance', mod: 'finance', icon: Landmark, label: 'm_finance', C: Finance },
+  { id: 'sales', mod: 'sales', icon: Target, label: 'm_sales', C: Sales },
+  { id: 'marketing', mod: 'marketing', icon: Megaphone, label: 'm_marketing', C: Marketing },
+  { id: 'purchasing', mod: 'purchasing', icon: ShoppingCart, label: 'm_purchasing', C: Purchasing },
+  { id: 'inventory', mod: 'inventory', icon: Package, label: 'm_inventory', C: Inventory },
+  { id: 'hr', mod: 'hr', icon: UserCog, label: 'm_hr', C: HR },
   { id: 'org', mod: null, icon: Network, label: 'm_org', C: Org },
   { id: 'users', mod: 'users', icon: ShieldCheck, label: 'm_users', C: UsersPage },
+  { id: 'me', mod: null, icon: CircleUser, label: 'm_me', C: Me },
   { id: 'soon', mod: null, icon: Sparkles, label: 'm_soon', C: Soon },
 ];
 
@@ -81,21 +95,19 @@ function Login({ lang, setLang, recovery }: { lang: Lang; setLang: (l: Lang) => 
 function Soon() {
   const ctx = React.useContext(AppCtx);
   const L = ctx.lang;
-  const items: [string, string, string][] = [
-    ['Financeiro, faturação e tesouraria', 'Finanzas, facturación y tesorería', 'Finance, invoicing and treasury'],
-    ['Comercial: orçamentos, pipeline e propostas', 'Comercial: presupuestos, pipeline y propuestas', 'Sales: quotes, pipeline and proposals'],
-    ['Compras, stock e armazém', 'Compras, stock y almacén', 'Purchasing, stock and warehouse'],
-    ['Engenharia, manutenção e automação (ordens de trabalho)', 'Ingeniería, mantenimiento y automatización (órdenes de trabajo)', 'Engineering, maintenance and automation (work orders)'],
-    ['RH: fichas, férias, ponto e formação', 'RR. HH.: fichas, vacaciones, fichaje y formación', 'HR: records, leave, time tracking and training'],
-    ['Upload de documentos e assinatura', 'Subida de documentos y firma', 'Document upload and signature'],
-    ['DK AI: assistente sobre os dados da empresa', 'DK AI: asistente sobre los datos de la empresa', 'DK AI: assistant over company data'],
-    ['Comunicação interna, portal do cliente e BI', 'Comunicación interna, portal del cliente y BI', 'Internal chat, client portal and BI'],
+  const items: [string, string, string, number][] = [
+    ['Engenharia e projetos (cronogramas, horas por projeto)', 'Ingeniería y proyectos (cronogramas, horas por proyecto)', 'Engineering and projects (schedules, project hours)', 3],
+    ['Manutenção industrial: ativos, preventivas, ordens de trabalho, MTBF, MTTR, OEE e QR Code', 'Mantenimiento industrial: activos, preventivos, órdenes de trabajo, MTBF, MTTR, OEE y QR', 'Industrial maintenance: assets, preventive plans, work orders, MTBF, MTTR, OEE, QR', 3],
+    ['Automação: CLPs, IHMs, inversores e backups de programas', 'Automatización: PLC, HMI, variadores y copias de programas', 'Automation: PLCs, HMIs, drives and program backups', 3],
+    ['Portal do cliente', 'Portal del cliente', 'Client portal', 3],
+    ['DK AI: assistente sobre os dados da empresa', 'DK AI: asistente sobre los datos de la empresa', 'DK AI: assistant over company data', 4],
+    ['Relatórios em PDF, automações configuráveis, integrações (Gmail, Calendar, WhatsApp)', 'Informes PDF, automatizaciones configurables, integraciones (Gmail, Calendar, WhatsApp)', 'PDF reports, configurable automations, integrations', 4],
   ];
   const i = L === 'pt' ? 0 : L === 'es' ? 1 : 2;
   return (
     <div className="page">
       <div className="page-head"><h1>{ctx.t('m_soon')}</h1></div>
-      <div className="card"><p className="muted">{ctx.t('phase_soon')}</p><ol className="soon">{items.map((x, k) => <li key={k}><span className="badge b-grey">{k < 3 ? 'Fase 2' : k < 6 ? 'Fase 3' : 'Fase 4'}</span> {x[i]}</li>)}</ol></div>
+      <div className="card"><p className="muted">{ctx.t('phase_soon')}</p><ol className="soon">{items.map((x, k) => <li key={k}><span className="badge b-grey">Fase {x[3]}</span> {x[i]}</li>)}</ol></div>
     </div>
   );
 }
@@ -106,7 +118,7 @@ export default function App() {
   const [session, setSession] = useState<any>(undefined);
   const [recovery, setRecovery] = useState(false);
   const [boot, setBoot] = useState<any>(null);
-  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [] });
+  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [], items: [], accounts: [], campaigns: [], opps: [] });
   const [route, setRoute] = useState<string>(() => location.hash.replace('#/', '') || 'dashboard');
   const [nav, setNav] = useState(false);
   const { toast, view: toasts } = useToastState();
@@ -123,13 +135,17 @@ export default function App() {
 
   const reloadRefs = useCallback(async (cid?: string) => {
     const id = cid || boot?.company?.id; if (!id) return;
-    const [d, m, c, s] = await Promise.all([
+    const [d, m, c, s, it, ac, cp, op] = await Promise.all([
       sb.from('erp_departments').select('*').eq('company_id', id).order('code'),
       sb.from('erp_members').select('*').eq('company_id', id).order('full_name'),
       sb.from('erp_clients').select('id,name,is_demo').eq('company_id', id).order('name'),
       sb.from('erp_suppliers').select('id,name,is_demo').eq('company_id', id).order('name'),
+      sb.from('erp_items').select('id,sku,name,unit,sale_price,avg_cost,stock,active').eq('company_id', id).order('name'),
+      sb.from('erp_fin_accounts').select('id,name,active,kind').eq('company_id', id).order('name'),
+      sb.from('erp_campaigns').select('id,name').eq('company_id', id).order('created_at', { ascending: false }),
+      sb.from('erp_opportunities').select('id,title,client_id,stage').eq('company_id', id).order('created_at', { ascending: false }).limit(500),
     ]);
-    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [] });
+    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [], items: it.data || [], accounts: ac.data || [], campaigns: cp.data || [], opps: op.data || [] });
   }, [boot?.company?.id]);
 
   useEffect(() => {

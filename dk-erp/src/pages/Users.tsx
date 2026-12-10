@@ -4,7 +4,7 @@ import { sb, can, errMsg } from '../supabase';
 import { useApp, Modal, Badge, Tabs, Empty } from '../ui';
 import { deptName, fmtDateTime } from '../i18n';
 
-const MODULES = ['dashboard', 'secretariat', 'tasks', 'clients', 'admin', 'users', 'audit'];
+const MODULES = ['dashboard', 'secretariat', 'tasks', 'clients', 'admin', 'finance', 'sales', 'marketing', 'hr', 'purchasing', 'inventory', 'users', 'audit'];
 const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'admin'];
 
 export default function Users() {
@@ -237,6 +237,55 @@ function Demo() {
         ]),
       ];
       for (const s of steps) { const r = await s; if (r.error) throw r.error; }
+      // ===== Fase 2 =====
+      const one = async (q: any) => { const r = await q; if (r.error) throw r.error; return r.data; };
+      const sup = await one(sb.from('erp_suppliers').insert({ ...D, name: '[DEMO] Suministros Industriales Norte', category: 'Repuestos', rating: 5 }).select().single());
+      const acc = await one(sb.from('erp_fin_accounts').insert({ ...D, name: '[DEMO] Cuenta corriente', kind: 'bank', opening_balance: 8000 }).select().single());
+      await one(sb.from('erp_fin_accounts').insert({ ...D, name: '[DEMO] Caja', kind: 'cash', opening_balance: 300 }));
+      const its = await one(sb.from('erp_items').insert([
+        { ...D, sku: 'DEMO-CT25', name: '[DEMO] Contactor 25 A 230 V', category: 'Eléctrico', unit: 'un', min_stock: 4, sale_price: 48, supplier_id: sup.id, location: 'A-01' },
+        { ...D, sku: 'DEMO-VF22', name: '[DEMO] Variador 2,2 kW', category: 'Accionamientos', unit: 'un', min_stock: 1, sale_price: 420, supplier_id: sup.id, location: 'A-02' },
+        { ...D, sku: 'DEMO-SNS', name: '[DEMO] Sensor inductivo M18', category: 'Sensores', unit: 'un', min_stock: 6, sale_price: 32, supplier_id: sup.id, location: 'B-04' },
+      ]).select());
+      const po = await one(sb.from('erp_purchase_orders').insert({ ...D, supplier_id: sup.id, expected_date: day(-5), order_date: day(-12) }).select().single());
+      await one(sb.from('erp_po_lines').insert([
+        { company_id: cid, po_id: po.id, item_id: its[0].id, description: its[0].name.replace('[DEMO] ', ''), qty: 10, unit_price: 22, vat_rate: 21, position: 0 },
+        { company_id: cid, po_id: po.id, item_id: its[1].id, description: its[1].name.replace('[DEMO] ', ''), qty: 2, unit_price: 260, vat_rate: 21, position: 1 },
+        { company_id: cid, po_id: po.id, item_id: its[2].id, description: its[2].name.replace('[DEMO] ', ''), qty: 8, unit_price: 14, vat_rate: 21, position: 2 },
+      ]));
+      await one(sb.from('erp_purchase_orders').update({ status: 'sent' }).eq('id', po.id));
+      await one(sb.rpc('erp_po_receive', { p_po: po.id, p_lines: null }));
+      await one(sb.from('erp_stock_movements').insert({ ...D, item_id: its[2].id, kind: 'out', qty: 3, reason: 'Consumo en intervención' }));
+      const pinv = await one(sb.rpc('erp_po_to_invoice', { p_po: po.id }));
+      await one(sb.from('erp_invoices').update({ number: 'SIN-2026-118', status: 'issued', due_date: day(25) }).eq('id', pinv));
+      const camp = await one(sb.from('erp_campaigns').insert({ ...D, name: '[DEMO] LinkedIn · mantenimiento preventivo', channel: 'linkedin', status: 'active', start_date: day(-40), budget: 600, spent: 380, goal: 'Leads de fábricas de alimentación' }).select().single());
+      const opps = await one(sb.from('erp_opportunities').insert([
+        { ...D, title: '[DEMO] Contrato anual de mantenimiento', client_id: c0, stage: 'negotiation', value: 12000, expected_close: day(20), owner_member_id: me.id, campaign_id: camp.id },
+        { ...D, title: '[DEMO] Retrofit cuadro eléctrico línea 2', client_id: cl.data![1].id, stage: 'proposal', value: 8500, expected_close: day(35), owner_member_id: me.id, campaign_id: camp.id },
+        { ...D, title: '[DEMO] Diagnóstico de variadores', client_id: cl.data![2].id, stage: 'qualified', value: 1800, expected_close: day(15), campaign_id: camp.id },
+        { ...D, title: '[DEMO] Programación PLC envasadora', client_id: c0, stage: 'won', value: 3200, owner_member_id: me.id },
+      ]).select());
+      const q = await one(sb.from('erp_quotes').insert({ ...D, client_id: cl.data![1].id, opportunity_id: opps[1].id, title: 'Retrofit cuadro eléctrico línea 2', terms: '50% al aceptar, 50% a la entrega. Garantía 12 meses.' }).select().single());
+      await one(sb.from('erp_quote_lines').insert([
+        { company_id: cid, quote_id: q.id, description: 'Cuadro eléctrico nuevo con protecciones', qty: 1, unit_price: 5200, vat_rate: 21, position: 0 },
+        { company_id: cid, quote_id: q.id, item_id: its[1].id, description: 'Variador 2,2 kW', qty: 2, unit_price: 420, vat_rate: 21, position: 1 },
+        { company_id: cid, quote_id: q.id, description: 'Mano de obra y puesta en marcha (h)', qty: 32, unit_price: 45, vat_rate: 21, position: 2 },
+      ]));
+      await one(sb.from('erp_quotes').update({ status: 'sent' }).eq('id', q.id));
+      const inv = await one(sb.from('erp_invoices').insert({ ...D, direction: 'sale', client_id: c0, issue_date: day(-35), due_date: day(-5) }).select().single());
+      await one(sb.from('erp_invoice_lines').insert([
+        { company_id: cid, invoice_id: inv.id, description: 'Programación PLC envasadora', qty: 1, unit_price: 3200, vat_rate: 21, position: 0 },
+        { company_id: cid, invoice_id: inv.id, item_id: its[0].id, description: 'Contactor 25 A 230 V', qty: 2, unit_price: 48, vat_rate: 21, position: 1 },
+      ]));
+      await one(sb.from('erp_invoices').update({ status: 'issued' }).eq('id', inv.id));
+      await one(sb.from('erp_fin_transactions').insert({ ...D, account_id: acc.id, date: day(-20), kind: 'income', amount: 2000, category: 'sales', description: 'Cobro parcial', invoice_id: inv.id }));
+      await one(sb.from('erp_fin_transactions').insert([
+        { ...D, account_id: acc.id, date: day(-28), kind: 'expense', amount: 950, category: 'rent', description: 'Alquiler taller' },
+        { ...D, account_id: acc.id, date: day(-15), kind: 'expense', amount: 120, category: 'software', description: 'Licencias software' },
+        { ...D, account_id: acc.id, date: day(-60), kind: 'income', amount: 1500, category: 'services', description: 'Servicio de diagnóstico' },
+      ]));
+      await one(sb.from('erp_hr_records').upsert({ ...D, member_id: me.id, job_title: 'Director general', department_id: dep('A'), contract_type: 'indefinite', start_date: '2020-01-01', weekly_hours: 40, vacation_days: 22 }, { onConflict: 'member_id', ignoreDuplicates: true }));
+      await one(sb.from('erp_leave_requests').insert({ ...D, member_id: me.id, kind: 'vacation', start_date: day(30), end_date: day(34), reason: 'Vacaciones de prueba' }));
       toast(t('saved')); await reloadRefs();
     } catch (err) { toast(errMsg(err), 'err'); }
     setBusy(false);
