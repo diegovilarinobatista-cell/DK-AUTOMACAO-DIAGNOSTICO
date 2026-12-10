@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser, Wrench, FolderKanban, Cpu, Bot, FileBarChart } from 'lucide-react';
+import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser, Wrench, FolderKanban, Cpu, Bot, FileBarChart, Globe2, Download, Building } from 'lucide-react';
 import { sb, Perms, can, errMsg } from './supabase';
 import { Lang, detectLang } from './i18n';
 import { AppCtx, makeT, useToastState } from './ui';
@@ -24,6 +24,8 @@ import Portal from './pages/Portal';
 import AI from './pages/AI';
 import Reports from './pages/Reports';
 import { NotificationBell } from './notify';
+import Platform from './pages/Platform';
+import { CreateCompany } from './pages/Signup';
 
 const ROUTES = [
   { id: 'dashboard', mod: 'dashboard', icon: LayoutDashboard, label: 'm_dashboard', C: Dashboard },
@@ -45,6 +47,7 @@ const ROUTES = [
   { id: 'org', mod: null, icon: Network, label: 'm_org', C: Org },
   { id: 'users', mod: 'users', icon: ShieldCheck, label: 'm_users', C: UsersPage },
   { id: 'me', mod: null, icon: CircleUser, label: 'm_me', C: Me },
+  { id: 'platform', mod: null, icon: Globe2, label: 'm_platform', C: Platform },
   { id: 'soon', mod: null, icon: Sparkles, label: 'm_soon', C: Soon },
 ];
 
@@ -98,6 +101,7 @@ function Login({ lang, setLang, recovery }: { lang: Lang; setLang: (l: Lang) => 
           <button type="button" className="link" onClick={forgot}>{t('forgot')}</button>
         </div>}
         {mode === 'up' && <p className="hint">{t('have_invite')}</p>}
+        {mode === 'in' && <p className="hint">{t('try_free')}</p>}
         <LangSwitch lang={lang} setLang={setLang} />
       </form>
     </div>
@@ -128,9 +132,12 @@ export default function App() {
   const [session, setSession] = useState<any>(undefined);
   const [recovery, setRecovery] = useState(false);
   const [boot, setBoot] = useState<any>(null);
-  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [], items: [], accounts: [], campaigns: [], opps: [], equipment: [], projects: [] });
+  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [], items: [], accounts: [], campaigns: [], opps: [], equipment: [], projects: [], branches: [], fx: {} });
   const [route, setRoute] = useState<string>(() => location.hash.replace('#/', '') || 'dashboard');
   const [nav, setNav] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [branch, setBranchS] = useState('');
+  const [installEv, setInstallEv] = useState<any>(null);
   const { toast, view: toasts } = useToastState();
   const { t, e } = makeT(lang);
 
@@ -140,24 +147,30 @@ export default function App() {
     const { data } = sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') setRecovery(true); setSession(s); });
     const h = () => { const r = location.hash.replace('#/', ''); if (r && !r.includes('access_token')) setRoute(r); };
     window.addEventListener('hashchange', h);
-    return () => { data.subscription.unsubscribe(); window.removeEventListener('hashchange', h); };
+    const bip = (ev: any) => { ev.preventDefault(); setInstallEv(ev); };
+    window.addEventListener('beforeinstallprompt', bip);
+    return () => { window.removeEventListener('beforeinstallprompt', bip); data.subscription.unsubscribe(); window.removeEventListener('hashchange', h); };
   }, []);
 
   const reloadRefs = useCallback(async (cid?: string) => {
     const id = cid || boot?.company?.id; if (!id) return;
-    const [d, m, c, s, it, ac, cp, op, eq, pj] = await Promise.all([
+    const [d, m, c, s, it, ac, cp, op, eq, pj, br, fx] = await Promise.all([
       sb.from('erp_departments').select('*').eq('company_id', id).order('code'),
       sb.from('erp_members').select('*').eq('company_id', id).order('full_name'),
       sb.from('erp_clients').select('id,name,is_demo').eq('company_id', id).order('name'),
       sb.from('erp_suppliers').select('id,name,is_demo').eq('company_id', id).order('name'),
       sb.from('erp_items').select('id,sku,name,unit,sale_price,avg_cost,stock,active').eq('company_id', id).order('name'),
-      sb.from('erp_fin_accounts').select('id,name,active,kind').eq('company_id', id).order('name'),
+      sb.from('erp_fin_accounts').select('id,name,active,kind,currency').eq('company_id', id).order('name'),
       sb.from('erp_campaigns').select('id,name').eq('company_id', id).order('created_at', { ascending: false }),
       sb.from('erp_opportunities').select('id,title,client_id,stage').eq('company_id', id).order('created_at', { ascending: false }).limit(500),
       sb.from('erp_equipment').select('id,code,name,client_id,status,hours_per_day').eq('company_id', id).order('code'),
       sb.from('erp_projects').select('id,code,name,client_id,status').eq('company_id', id).order('created_at', { ascending: false }).limit(500),
+      sb.from('erp_branches').select('*').eq('company_id', id).order('name'),
+      sb.from('erp_fx_rates').select('currency,rate_to_base,date').eq('company_id', id).order('date', { ascending: false }).limit(500),
     ]);
-    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [], items: it.data || [], accounts: ac.data || [], campaigns: cp.data || [], opps: op.data || [], equipment: eq.data || [], projects: pj.data || [] });
+    const fxm: Record<string, number> = {};
+    (fx.data || []).forEach((r: any) => { if (!(r.currency in fxm)) fxm[r.currency] = Number(r.rate_to_base); });
+    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [], items: it.data || [], accounts: ac.data || [], campaigns: cp.data || [], opps: op.data || [], equipment: eq.data || [], projects: pj.data || [], branches: br.data || [], fx: fxm });
   }, [boot?.company?.id]);
 
   useEffect(() => {
@@ -165,27 +178,26 @@ export default function App() {
     (async () => {
       setBoot({ loading: true });
       await sb.rpc('erp_claim_membership');
-      const { data: comps } = await sb.from('erp_companies').select('*').order('created_at').limit(1);
-      const company = comps?.[0];
-      if (!company) {
+      const [{ data: mems }, { data: isAdmin }] = await Promise.all([
+        sb.from('erp_members').select('*, erp_companies(*)').eq('user_id', session.user.id).eq('status', 'active'),
+        sb.rpc('erp_is_platform_admin'),
+      ]);
+      const list = (mems || []).filter((x: any) => x.erp_companies).sort((a: any, b: any) => a.erp_companies.created_at < b.erp_companies.created_at ? -1 : 1);
+      if (!list.length) {
         const { data: pm } = await sb.rpc('erp_portal_me');
         if (pm && pm.length) { setBoot({ portal: pm[0] }); return; }
-        setBoot({ none: true }); return;
+        setBoot({ none: true, platformAdmin: !!isAdmin }); return;
       }
-      const [{ data: me }, { data: p }] = await Promise.all([
-        sb.from('erp_members').select('*').eq('company_id', company.id).eq('user_id', session.user.id).maybeSingle(),
-        sb.rpc('erp_my_permissions', { p_company: company.id }),
-      ]);
-      if (!me || me.status !== 'active') {
-        const { data: pm } = await sb.rpc('erp_portal_me');
-        if (pm && pm.length) { setBoot({ portal: { ...pm[0], company_name: company.name } }); return; }
-        setBoot({ none: true }); return;
-      }
+      const want = localStorage.getItem('dk_erp_company');
+      const me = list.find((x: any) => x.company_id === want) || list[0];
+      const company = me.erp_companies;
+      const { data: p } = await sb.rpc('erp_my_permissions', { p_company: company.id });
       const perms: Perms = { owner: !!me.is_owner, set: new Set((p || []).map((x: any) => `${x.module}:${x.action}`)) };
-      setBoot({ company, me, perms });
+      setBranchS(localStorage.getItem('dk_erp_branch_' + company.id) || '');
+      setBoot({ company, me, perms, companies: list.map((x: any) => x.erp_companies), platformAdmin: !!isAdmin });
       await reloadRefs(company.id);
     })();
-  }, [session?.user?.id]);
+  }, [session?.user?.id, boot?.reload]);
 
   const go = (r: string) => { location.hash = '#/' + r; setRoute(r); setNav(false); window.scrollTo(0, 0); };
 
@@ -193,15 +205,21 @@ export default function App() {
   if (!session || recovery) return <Login lang={lang} setLang={(l) => setLang(l)} recovery={recovery} />;
   if (!boot || boot.loading) return <div className="splash">{t('loading')}</div>;
   if (boot.portal) return <Portal me={boot.portal} lang={lang} setLang={setLang} Lang={LangSwitch} />;
-  if (boot.none) return (
-    <div className="login-wrap"><div className="login card"><Logo /><h1>{t('no_access')}</h1><p>{t('no_access_txt')}</p><p className="strong">{session.user.email}</p>
-      <button className="btn ghost block" onClick={() => sb.auth.signOut()}><LogOut size={16} aria-hidden="true" /> {t('logout')}</button><LangSwitch lang={lang} setLang={setLang} /></div></div>
-  );
+  const switchCompany = (id: string) => { localStorage.setItem('dk_erp_company', id); location.hash = '#/dashboard'; location.reload(); };
+  if (boot.none || creating) return <CreateCompany lang={lang} setLang={setLang} LangSwitch={LangSwitch} email={session.user.email} first={!!boot.none}
+    onCancel={boot.none ? undefined : () => setCreating(false)} onCreated={(id: string) => switchCompany(id)} />;
 
-  const visible = ROUTES.filter((r) => !r.mod || can(boot.perms, r.mod, 'view'));
+  const visible = ROUTES.filter((r) => (r.id === 'platform' ? boot.platformAdmin : !r.mod || can(boot.perms, r.mod, 'view')));
   const qrToken = route.startsWith('eq/') ? route.slice(3) : null;
   const cur = visible.find((r) => r.id === route) || (qrToken ? { id: 'eq', icon: Wrench, label: 'equipment_one', C: () => <EquipmentByToken token={qrToken} /> } as any : visible[0]);
-  const ctx = { lang, t, e, company: boot.company, me: boot.me, perms: boot.perms, userId: session.user.id, ...refs, reloadRefs: () => reloadRefs(), toast, go };
+  const setBranch = (b: string) => { localStorage.setItem('dk_erp_branch_' + boot.company.id, b); setBranchS(b); };
+  const base = boot.company.currency || 'EUR';
+  const toBase = (v: any, cur?: string | null, rate?: any) => { const n = Number(v || 0); if (!cur || cur === base) return n; if (rate != null && Number(rate) !== 1) return n * Number(rate); return refs.fx[cur] ? n * refs.fx[cur] : n; };
+  const ctx = { lang, t, e, company: boot.company, me: boot.me, perms: boot.perms, userId: session.user.id, ...refs, reloadRefs: () => reloadRefs(), toast, go, branch, setBranch, toBase, base };
+  const c = boot.company;
+  const daysLeft = c.status === 'trial' && c.trial_ends_at ? Math.ceil((new Date(c.trial_ends_at).getTime() - Date.now()) / 864e5) : null;
+  const readOnly = c.status === 'suspended' || c.status === 'cancelled' || (daysLeft != null && daysLeft <= 0);
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   const Page = cur.C;
 
   return (
@@ -210,7 +228,13 @@ export default function App() {
         <aside className="side">
           <div className="side-top"><Logo /><NotificationBell dark /></div>
           <nav aria-label="Menu">{visible.map((r) => { const I = r.icon; return <a key={r.id} href={'#/' + r.id} className={cur.id === r.id ? 'on' : ''} aria-current={cur.id === r.id ? 'page' : undefined} onClick={(ev) => { ev.preventDefault(); go(r.id); }}><I size={18} aria-hidden="true" /> {t(r.label)}</a>; })}</nav>
+          {refs.branches.length > 0 && <div className="side-branch"><label htmlFor="sw_br" className="sr">{t('branch')}</label>
+            <select id="sw_br" value={branch} onChange={(ev) => setBranch(ev.target.value)}><option value="">{t('all_branches')}</option>{refs.branches.filter((b: any) => b.active).map((b: any) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>}
           <div className="side-foot">
+            {(boot.companies.length > 1 || boot.me.is_owner) && <div className="side-company"><Building size={14} aria-hidden="true" /><label htmlFor="sw_co" className="sr">{t('switch_company')}</label>
+              <select id="sw_co" value={c.id} onChange={(ev) => (ev.target.value === '__new' ? setCreating(true) : switchCompany(ev.target.value))}>{boot.companies.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="__new">{t('new_company')}</option></select></div>}
+            {installEv && <button className="btn side-btn" onClick={async () => { installEv.prompt(); await installEv.userChoice; setInstallEv(null); }}><Download size={16} aria-hidden="true" /> {t('install_app')}</button>}
+            {!installEv && ios && <p className="small side-hint">{t('ios_install')}</p>}
             <div className="me"><span className="avatar" aria-hidden="true">{(boot.me.full_name || '?').slice(0, 1)}</span><span><b>{boot.me.full_name}</b><br /><span className="small">{boot.me.email}</span></span></div>
             <LangSwitch lang={lang} setLang={setLang} />
             <button className="btn side-btn" onClick={() => sb.auth.signOut()}><LogOut size={16} aria-hidden="true" /> {t('logout')}</button>
@@ -219,7 +243,9 @@ export default function App() {
         <div className="scrim" onClick={() => setNav(false)} />
         <main className="main">
           <header className="topbar"><button className="icon-btn menu-btn" aria-label="Menu" onClick={() => setNav(!nav)}><Menu size={20} /></button><span className="strong">{t(cur.label)}</span></header>
-          <Page key={cur.id} />
+          {daysLeft != null && daysLeft > 0 && <div className="trial-bar">{t('trial_left').replace('{n}', String(daysLeft))}</div>}
+          {readOnly && <div className="trial-bar over">{c.status === 'suspended' ? t('suspended') : t('trial_over')}</div>}
+          <Page key={cur.id + branch} />
         </main>
       </div>
       {toasts}

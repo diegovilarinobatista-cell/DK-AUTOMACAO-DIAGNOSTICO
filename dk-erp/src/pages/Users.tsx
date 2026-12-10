@@ -9,11 +9,11 @@ const MODULES = ['dashboard', 'secretariat', 'tasks', 'clients', 'admin', 'finan
 const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'admin'];
 
 export default function Users() {
-  const { t, perms } = useApp();
+  const { t, perms, reloadRefs } = useApp();
   const [tab, setTab] = useState('members');
   const tabs = [{ id: 'members', label: t('members') }, { id: 'roles', label: t('roles') }];
   if (can(perms, 'audit', 'view')) tabs.push({ id: 'audit', label: t('audit') });
-  if (can(perms, 'users', 'admin')) tabs.push({ id: 'auto', label: t('automations') }, { id: 'demo', label: t('demo_data') });
+  if (can(perms, 'users', 'admin')) tabs.push({ id: 'branches', label: t('branches') }, { id: 'auto', label: t('automations') }, { id: 'demo', label: t('demo_data') });
   return (
     <div className="page">
       <div className="page-head"><h1>{t('m_users')}</h1></div>
@@ -21,6 +21,7 @@ export default function Users() {
       {tab === 'members' && <Members />}
       {tab === 'roles' && <Roles />}
       {tab === 'audit' && <Audit />}
+      {tab === 'branches' && <CrudTable table="erp_branches" module="users" title={t('branches')} newLabel={t('new_branch')} order="name" asc onChanged={reloadRefs} fields={[{ key: 'code', label: t('code'), list: true }, { key: 'name', label: t('name'), required: true, list: true }, { key: 'city', label: t('city'), list: true }, { key: 'address', label: t('address'), full: true }, { key: 'phone', label: t('phone'), type: 'tel', list: true }, { key: 'active', label: t('active'), type: 'bool', def: true, list: true }]} />}
       {tab === 'auto' && <Automations />}
       {tab === 'demo' && <Demo />}
     </div>

@@ -17,7 +17,11 @@ const CFG: Record<DocKind, { table: string; lines: string; fk: string; module: s
 const VAT = [21, 10, 4, 0];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export function headerFields(kind: DocKind, t: (k: string) => string): Field[] {
+export function headerFields(kind: DocKind, t: (k: string) => string, base = 'EUR'): Field[] {
+  const cur: Field = { key: 'currency', label: t('currency'), type: 'select', group: 'currency', required: true, def: base };
+  return headerFields0(kind, t).flatMap((f, i) => (i === 0 ? [f, cur] : [f]));
+}
+function headerFields0(kind: DocKind, t: (k: string) => string): Field[] {
   if (kind === 'sale') return [
     { key: 'client_id', label: t('client'), type: 'ref', ref: 'client', required: true },
     { key: 'issue_date', label: t('issue_date'), type: 'date', required: true, def: new Date().toISOString().slice(0, 10) },
@@ -59,7 +63,7 @@ function editable(kind: DocKind, status: string) {
 
 /** Cabeçalho + linhas + totais + ações de fatura, proposta ou pedido de compra. */
 export function DocEditor({ kind, id, onClose, onChanged }: { kind: DocKind; id: string | null; onClose: () => void; onChanged: () => void }) {
-  const { t, e, lang, company, perms, toast, items, accounts, go } = useApp();
+  const { t, e, lang, company, perms, toast, items, accounts, go, base, toBase } = useApp();
   const c = CFG[kind];
   const refLabel = useRefLabel();
   const [doc, setDoc] = useState<any>(null);
@@ -69,7 +73,7 @@ export function DocEditor({ kind, id, onClose, onChanged }: { kind: DocKind; id:
   const [pay, setPay] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [party, setParty] = useState<any>(null);
-  const hf = headerFields(kind, t);
+  const hf = headerFields(kind, t, base);
   const fail = (err: any) => { toast(errMsg(err) === 'PERM' ? t('perm_denied') : errMsg(err), 'err'); };
 
   const load = async (docId = doc?.id || id) => {
@@ -153,7 +157,7 @@ export function DocEditor({ kind, id, onClose, onChanged }: { kind: DocKind; id:
     const party = kind === 'sale' || kind === 'quote' ? refLabel('client', doc.client_id) : refLabel('supplier', doc.supplier_id);
     const title = kind === 'sale' ? (status === 'draft' ? 'Borrador de factura' : 'Factura') : kind === 'purchase' ? 'Factura recibida' : kind === 'quote' ? 'Presupuesto' : 'Pedido de compra';
     const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[ch]);
-    const m = (v: number) => fmtMoney('es', v);
+    const m = (v: number) => fmtMoney('es', v, doc.currency || 'EUR');
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)} ${esc(doc.number || '')}</title>
 <style>body{font:13px/1.5 Inter,Arial,sans-serif;color:#1b1f26;margin:32px}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:7px 6px;border-bottom:1px solid #ddd;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.r{text-align:right}.top{display:flex;justify-content:space-between;gap:20px}.tot{margin-left:auto;width:280px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.big{font-weight:700;font-size:16px;border-top:2px solid #1b1f26;margin-top:4px;padding-top:6px}.muted{color:#666}</style></head><body>
 <div class="top"><div><h1>${esc(company.name)}</h1></div><div style="text-align:right"><h1>${esc(title)}</h1><div>${esc(doc.number || '—')}</div><div class="muted">${esc(fmtDate('es', doc.issue_date || doc.order_date))}</div></div></div>
@@ -176,6 +180,7 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
     <Modal title={titleText + (doc?.number ? ' · ' + doc.number : '')} onClose={onClose} wide>
       {doc && <div className="doc-status"><Badge tone={toneFor(status)}>{e(c.group, status)}</Badge> <DemoTag row={doc} />
         {(kind === 'sale' || kind === 'purchase') && status !== 'draft' && <span className="muted small"> {t('paid')}: {fmtMoney(lang, doc.paid_amount)} · {t('pending_amount')}: {fmtMoney(lang, remaining)}</span>}
+        {doc.currency && doc.currency !== base && <span className="muted small"> · {t('fx_rate')} 1 {doc.currency} = {Number(doc.fx_rate)} {base} · {t('total')} {fmtMoney(lang, toBase(doc.total, doc.currency, doc.fx_rate), base)} ({t('in_base')})</span>}
         {kind === 'po' && doc.invoice_id && <span className="muted small"> · {t('purchase_invoices')} ✓</span>}
         {kind === 'quote' && doc.invoice_id && <span className="muted small"> · {t('sales_invoices')} ✓</span>}
       </div>}
@@ -200,7 +205,7 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
                 <td><input aria-label={t('unit_price')} className="num" type="number" step="0.01" value={l.unit_price ?? ''} onChange={(ev) => setLine(i, 'unit_price', ev.target.value)} /></td>
                 <td><input aria-label={t('discount')} className="num" type="number" step="any" min="0" max="100" value={l.discount_pct ?? 0} onChange={(ev) => setLine(i, 'discount_pct', ev.target.value)} /></td>
                 <td><select aria-label={t('vat_rate')} value={l.vat_rate} onChange={(ev) => setLine(i, 'vat_rate', Number(ev.target.value))}>{VAT.map((v) => <option key={v} value={v}>{v}%</option>)}</select></td>
-                <td className="num nowrap">{fmtMoney(lang, s)}</td>
+                <td className="num nowrap">{fmtMoney(lang, s, head.currency)}</td>
                 {kind === 'po' && <td className="num">{l.received_qty ?? 0}</td>}
                 <td><button type="button" className="icon-btn danger" aria-label={t('del')} onClick={() => { setDirty(true); setLines((ls) => ls.filter((_, j) => j !== i)); }}><Trash2 size={16} /></button></td>
               </tr>) : (
@@ -210,10 +215,10 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
         {canEdit && <div className="toolbar"><button type="button" className="btn ghost" onClick={addLine}><Plus size={16} aria-hidden="true" /> {t('add_line')}</button><div className="spacer" />{dirty && <button type="button" className="btn primary" disabled={busy} onClick={saveLines}>{t('save')} {t('lines').toLowerCase()}</button>}</div>}
 
         <div className="totals">
-          <div><span>{t('subtotal')}</span><span>{fmtMoney(lang, calc.sub)}</span></div>
-          {Object.entries(calc.byRate).map(([k, v]) => <div key={k}><span>{t('vat')} {k}%</span><span>{fmtMoney(lang, v as number)}</span></div>)}
-          {calc.w > 0 && <div><span>{t('withholding')} {head.withholding_rate}%</span><span>−{fmtMoney(lang, calc.w)}</span></div>}
-          <div className="big"><span>{t('total')}</span><span>{fmtMoney(lang, calc.total)}</span></div>
+          <div><span>{t('subtotal')}</span><span>{fmtMoney(lang, calc.sub, head.currency)}</span></div>
+          {Object.entries(calc.byRate).map(([k, v]) => <div key={k}><span>{t('vat')} {k}%</span><span>{fmtMoney(lang, v as number, head.currency)}</span></div>)}
+          {calc.w > 0 && <div><span>{t('withholding')} {head.withholding_rate}%</span><span>−{fmtMoney(lang, calc.w, head.currency)}</span></div>}
+          <div className="big"><span>{t('total')}</span><span>{fmtMoney(lang, calc.total, head.currency)}</span></div>
         </div>
 
         <div className="form-actions start doc-actions">
@@ -223,7 +228,7 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
             {party.email && <a className="btn ghost" href={`mailto:${party.email}?subject=${encodeURIComponent((doc.number || '') + ' · ' + company.name)}&body=${encodeURIComponent(msg)}`}><Mail size={16} aria-hidden="true" /> {t('send_email')}</a>}</>; })()}
           {kind === 'sale' && status === 'draft' && can(perms, 'finance', 'edit') && <button type="button" className="btn primary" disabled={busy || lines.length === 0} onClick={() => setStatus('issued', t('issue_confirm'))}><Send size={16} aria-hidden="true" /> {t('issue')}</button>}
           {kind === 'purchase' && status === 'draft' && can(perms, 'finance', 'edit') && <button type="button" className="btn primary" disabled={busy} onClick={() => setStatus('issued')}><CheckCircle2 size={16} aria-hidden="true" /> {t('issue')}</button>}
-          {(kind === 'sale' || kind === 'purchase') && ['issued', 'partial'].includes(status) && can(perms, 'finance', 'create') && <button type="button" className="btn primary" onClick={() => setPay({ account_id: accounts[0]?.id, date: new Date().toISOString().slice(0, 10), amount: remaining })}><Receipt size={16} aria-hidden="true" /> {t('register_payment')}</button>}
+          {(kind === 'sale' || kind === 'purchase') && ['issued', 'partial'].includes(status) && can(perms, 'finance', 'create') && <button type="button" className="btn primary" onClick={() => setPay({ account_id: accounts.find((a) => (a.currency || 'EUR') === (doc.currency || 'EUR'))?.id, date: new Date().toISOString().slice(0, 10), amount: remaining })}><Receipt size={16} aria-hidden="true" /> {t('register_payment')}</button>}
           {(kind === 'sale' || kind === 'purchase') && status === 'issued' && Number(doc.paid_amount) === 0 && can(perms, 'finance', 'edit') && <button type="button" className="btn ghost danger" onClick={() => setStatus('cancelled', t('cancel_doc') + '?')}><Ban size={16} aria-hidden="true" /> {t('cancel_doc')}</button>}
           {kind === 'quote' && status === 'draft' && can(perms, 'sales', 'edit') && <button type="button" className="btn primary" onClick={() => setStatus('sent')}><Send size={16} aria-hidden="true" /> {e('quote_status', 'sent')}</button>}
           {kind === 'quote' && ['draft', 'sent'].includes(status) && can(perms, 'sales', 'edit') && <>
@@ -248,7 +253,7 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
           toast(t('saved')); setPay(null); await load(); onChanged();
         }}>
           <div className="grid-form">
-            <FieldInput f={{ key: 'account_id', label: t('account'), type: 'ref', ref: 'account', required: true }} value={pay.account_id} onChange={(v) => setPay({ ...pay, account_id: v })} />
+            <div className="field"><label htmlFor="py_acc">{t('account')}<span className="req"> *</span></label><select id="py_acc" required value={pay.account_id || ''} onChange={(ev) => setPay({ ...pay, account_id: ev.target.value })}><option value="">—</option>{accounts.filter((a) => a.active !== false && (a.currency || 'EUR') === (doc.currency || 'EUR')).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency || 'EUR'}</option>)}</select></div>
             <FieldInput f={{ key: 'date', label: t('date'), type: 'date', required: true }} value={pay.date} onChange={(v) => setPay({ ...pay, date: v })} />
             <FieldInput f={{ key: 'amount', label: t('amount') + ' (€)', type: 'money', required: true }} value={pay.amount} onChange={(v) => setPay({ ...pay, amount: v })} />
           </div>

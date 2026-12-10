@@ -8,10 +8,10 @@ import { hoursOf } from './HR';
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '—');
 
 export default function Reports() {
-  const { t, e, lang, company, perms, members, equipment } = useApp();
+  const { t, e, lang, company, perms, members, equipment, toBase, base, accounts } = useApp();
   const [month, setMonth] = useState(() => { const d = new Date(); d.setMonth(d.getMonth() - (d.getDate() < 5 ? 1 : 0)); return d.toISOString().slice(0, 7); });
   const [d, setD] = useState<any>(null);
-  const m = (v: number) => fmtMoney(lang, v);
+  const m = (v: number) => fmtMoney(lang, v, base);
   useEffect(() => {
     setD(null);
     (async () => {
@@ -22,10 +22,10 @@ export default function Reports() {
       const ts0 = new Date(start + 'T00:00:00').toISOString(), ts1 = endD.toISOString();
       const none = Promise.resolve({ data: null as any });
       const [inv, tx, opp, q, wo, pm, items, te, lv, tl, prj] = await Promise.all([
-        can(perms, 'finance', 'view') ? sb.from('erp_invoices').select('direction,status,issue_date,subtotal,tax_total,total,paid_amount,due_date').eq('company_id', cid).neq('status', 'draft').limit(20000) : none,
-        can(perms, 'finance', 'view') ? sb.from('erp_fin_transactions').select('kind,amount,date,category').eq('company_id', cid).gte('date', start).lt('date', end).limit(20000) : none,
+        can(perms, 'finance', 'view') ? sb.from('erp_invoices').select('direction,status,issue_date,subtotal,tax_total,total,paid_amount,due_date,currency,fx_rate').eq('company_id', cid).neq('status', 'draft').limit(20000) : none,
+        can(perms, 'finance', 'view') ? sb.from('erp_fin_transactions').select('kind,amount,date,category,account_id').eq('company_id', cid).gte('date', start).lt('date', end).limit(20000) : none,
         can(perms, 'sales', 'view') ? sb.from('erp_opportunities').select('stage,value,created_at,closed_at').eq('company_id', cid).limit(20000) : none,
-        can(perms, 'sales', 'view') ? sb.from('erp_quotes').select('status,total,issue_date,updated_at').eq('company_id', cid).limit(20000) : none,
+        can(perms, 'sales', 'view') ? sb.from('erp_quotes').select('status,total,issue_date,updated_at,currency,fx_rate').eq('company_id', cid).limit(20000) : none,
         can(perms, 'maintenance', 'view') ? sb.from('erp_work_orders').select('kind,status,reported_at,started_at,finished_at,downtime_minutes,plan_id,due_date,equipment_id').eq('company_id', cid).limit(20000) : none,
         can(perms, 'maintenance', 'view') ? sb.from('erp_pm_plans').select('id').eq('company_id', cid).eq('active', true) : none,
         can(perms, 'inventory', 'view') ? sb.from('erp_items').select('stock,min_stock,avg_cost,active').eq('company_id', cid).limit(20000) : none,
@@ -41,15 +41,15 @@ export default function Reports() {
         const sales = inv.data.filter((x: any) => x.direction === 'sale' && x.status !== 'cancelled');
         const buys = inv.data.filter((x: any) => x.direction === 'purchase' && x.status !== 'cancelled');
         r.fin = {
-          invoiced: sales.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + Number(x.subtotal), 0),
-          bought: buys.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + Number(x.subtotal), 0),
-          vatOut: sales.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + Number(x.tax_total), 0),
-          vatIn: buys.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + Number(x.tax_total), 0),
-          inc: (tx.data || []).filter((x: any) => x.kind === 'income').reduce((s: number, x: any) => s + Number(x.amount), 0),
-          exp: (tx.data || []).filter((x: any) => x.kind === 'expense').reduce((s: number, x: any) => s + Number(x.amount), 0),
-          rec: sales.filter((x: any) => ['issued', 'partial'].includes(x.status)).reduce((s: number, x: any) => s + Number(x.total) - Number(x.paid_amount), 0),
+          invoiced: sales.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + toBase(x.subtotal, x.currency, x.fx_rate), 0),
+          bought: buys.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + toBase(x.subtotal, x.currency, x.fx_rate), 0),
+          vatOut: sales.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + toBase(x.tax_total, x.currency, x.fx_rate), 0),
+          vatIn: buys.filter((x: any) => inM(x.issue_date)).reduce((s: number, x: any) => s + toBase(x.tax_total, x.currency, x.fx_rate), 0),
+          inc: (tx.data || []).filter((x: any) => x.kind === 'income').reduce((s: number, x: any) => s + toBase(x.amount, accounts.find((a) => a.id === x.account_id)?.currency), 0),
+          exp: (tx.data || []).filter((x: any) => x.kind === 'expense').reduce((s: number, x: any) => s + toBase(x.amount, accounts.find((a) => a.id === x.account_id)?.currency), 0),
+          rec: sales.filter((x: any) => ['issued', 'partial'].includes(x.status)).reduce((s: number, x: any) => s + toBase(Number(x.total) - Number(x.paid_amount), x.currency, x.fx_rate), 0),
           overdue: sales.filter((x: any) => ['issued', 'partial'].includes(x.status) && x.due_date && x.due_date < new Date().toISOString().slice(0, 10)).length,
-          byCat: Object.entries((tx.data || []).filter((x: any) => x.kind === 'expense').reduce((a: any, x: any) => { a[x.category || 'other'] = (a[x.category || 'other'] || 0) + Number(x.amount); return a; }, {})).sort((a: any, b: any) => b[1] - a[1]),
+          byCat: Object.entries((tx.data || []).filter((x: any) => x.kind === 'expense').reduce((a: any, x: any) => { a[x.category || 'other'] = (a[x.category || 'other'] || 0) + toBase(x.amount, accounts.find((y) => y.id === x.account_id)?.currency); return a; }, {})).sort((a: any, b: any) => b[1] - a[1]),
         };
       }
       if (opp.data) r.sales = {
@@ -111,7 +111,7 @@ export default function Reports() {
             {d.fin.byCat.length > 0 && <><h3 className="sub">{t('expense')}</h3><table className="tbl"><tbody>{d.fin.byCat.slice(0, 6).map(([k, v]: any) => <tr key={k}><td>{e('fin_category', k)}</td><td className="num">{m(v)}</td></tr>)}</tbody></table></>}</section>}
           {d.sales && <section><h2>{t('r_sales')}</h2><table className="tbl"><tbody>
             <Row l={t('new_opps')} v={d.sales.newOpps} /><Row l={t('won')} v={d.sales.won.length + ' · ' + m(d.sales.won.reduce((s: number, x: any) => s + Number(x.value || 0), 0))} cls="txt-green" />
-            <Row l={e('opp_stage', 'lost')} v={d.sales.lost} /><Row l={t('quotes_sent')} v={d.sales.qSent} /><Row l={t('quotes_accepted')} v={d.sales.qAcc.length + ' · ' + m(d.sales.qAcc.reduce((s: number, x: any) => s + Number(x.total), 0))} />
+            <Row l={e('opp_stage', 'lost')} v={d.sales.lost} /><Row l={t('quotes_sent')} v={d.sales.qSent} /><Row l={t('quotes_accepted')} v={d.sales.qAcc.length + ' · ' + m(d.sales.qAcc.reduce((s: number, x: any) => s + toBase(x.total, x.currency, x.fx_rate), 0))} />
             <Row l={t('open_value')} v={m(d.sales.pipe)} />
           </tbody></table></section>}
           {d.maint && <section><h2>{t('r_maint')}</h2><table className="tbl"><tbody>

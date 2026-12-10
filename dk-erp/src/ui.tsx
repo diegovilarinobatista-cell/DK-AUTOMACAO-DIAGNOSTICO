@@ -6,7 +6,8 @@ import { Perms } from './supabase';
 export type Ctx = {
   lang: Lang; t: (k: string) => string; e: (g: string, v: any) => string;
   company: any; me: any; perms: Perms; userId: string;
-  depts: any[]; members: any[]; clients: any[]; suppliers: any[]; items: any[]; accounts: any[]; campaigns: any[]; opps: any[]; equipment: any[]; projects: any[];
+  depts: any[]; members: any[]; clients: any[]; suppliers: any[]; items: any[]; accounts: any[]; campaigns: any[]; opps: any[]; equipment: any[]; projects: any[]; branches: any[]; fx: Record<string, number>;
+  branch: string; setBranch: (b: string) => void; toBase: (v: any, cur?: string | null, rate?: any) => number; base: string;
   reloadRefs: () => Promise<void>; toast: (msg: string, kind?: 'ok' | 'err') => void;
   go: (route: string) => void;
 };

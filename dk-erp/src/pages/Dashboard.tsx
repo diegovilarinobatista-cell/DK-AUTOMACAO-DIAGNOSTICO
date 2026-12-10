@@ -7,7 +7,7 @@ import { deptName, fmtDate, fmtDateTime, fmtMoney } from '../i18n';
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function Dashboard() {
-  const { t, e, lang, company, me, perms, depts, members, go } = useApp();
+  const { t, e, lang, company, me, perms, depts, members, go, toBase, base } = useApp();
   const [d, setD] = useState<any>(null);
 
   useEffect(() => {
@@ -22,9 +22,9 @@ export default function Dashboard() {
         can(perms, 'clients', 'view') ? sb.from('erp_clients').select('id,status,created_at').eq('company_id', cid).limit(5000) : Promise.resolve({ data: null }),
         can(perms, 'admin', 'view') ? sb.from('erp_contracts').select('id,title,status,end_date,notice_days,is_demo').eq('company_id', cid).limit(2000) : Promise.resolve({ data: null }),
         can(perms, 'secretariat', 'view') ? sb.from('erp_events').select('id,title,kind,starts_at,location,is_demo').eq('company_id', cid).gte('starts_at', new Date().toISOString()).lte('starts_at', in7).order('starts_at').limit(20) : Promise.resolve({ data: null }),
-        can(perms, 'finance', 'view') ? sb.from('erp_invoices').select('id,number,direction,status,due_date,total,paid_amount,is_demo').eq('company_id', cid).in('status', ['issued', 'partial']).limit(5000) : none,
+        can(perms, 'finance', 'view') ? sb.from('erp_invoices').select('id,number,direction,status,due_date,total,paid_amount,is_demo,currency,fx_rate').eq('company_id', cid).in('status', ['issued', 'partial']).limit(5000) : none,
         can(perms, 'finance', 'view') ? sb.from('erp_fin_transactions').select('account_id,kind,amount,date').eq('company_id', cid).limit(20000) : none,
-        can(perms, 'finance', 'view') ? sb.from('erp_fin_accounts').select('id,opening_balance').eq('company_id', cid) : none,
+        can(perms, 'finance', 'view') ? sb.from('erp_fin_accounts').select('id,opening_balance,currency').eq('company_id', cid) : none,
         can(perms, 'sales', 'view') ? sb.from('erp_opportunities').select('stage,value,probability').eq('company_id', cid).limit(5000) : none,
         can(perms, 'inventory', 'view') ? sb.from('erp_items').select('id,name,stock,min_stock,unit,active,is_demo').eq('company_id', cid).limit(5000) : none,
         can(perms, 'hr', 'approve') ? sb.from('erp_leave_requests').select('id,member_id,start_date,status,is_demo').eq('company_id', cid).eq('status', 'pending').limit(200) : none,
@@ -36,13 +36,14 @@ export default function Dashboard() {
       if (invs.data) {
         const month = new Date().toISOString().slice(0, 7);
         const tx = (txs.data || []) as any[];
-        const cash = ((accs.data || []) as any[]).reduce((a, x) => a + Number(x.opening_balance), 0) + tx.reduce((a, x) => a + (x.kind === 'income' ? 1 : -1) * Number(x.amount), 0);
+        const ac = (accs.data || []) as any[]; const cur = (id: string) => ac.find((a) => a.id === id)?.currency || base;
+        const cash = ac.reduce((a, x) => a + toBase(x.opening_balance, x.currency), 0) + tx.reduce((a, x) => a + (x.kind === 'income' ? 1 : -1) * toBase(x.amount, cur(x.account_id)), 0);
         const mtx = tx.filter((x) => x.date.startsWith(month));
         const inv = invs.data as any[];
         fin = {
-          cash, inc: mtx.filter((x) => x.kind === 'income').reduce((a, x) => a + Number(x.amount), 0), exp: mtx.filter((x) => x.kind === 'expense').reduce((a, x) => a + Number(x.amount), 0),
-          rec: inv.filter((x) => x.direction === 'sale').reduce((a, x) => a + Number(x.total) - Number(x.paid_amount), 0),
-          pay: inv.filter((x) => x.direction === 'purchase').reduce((a, x) => a + Number(x.total) - Number(x.paid_amount), 0),
+          cash, inc: mtx.filter((x) => x.kind === 'income').reduce((a, x) => a + toBase(x.amount, cur(x.account_id)), 0), exp: mtx.filter((x) => x.kind === 'expense').reduce((a, x) => a + toBase(x.amount, cur(x.account_id)), 0),
+          rec: inv.filter((x) => x.direction === 'sale').reduce((a, x) => a + toBase(Number(x.total) - Number(x.paid_amount), x.currency, x.fx_rate), 0),
+          pay: inv.filter((x) => x.direction === 'purchase').reduce((a, x) => a + toBase(Number(x.total) - Number(x.paid_amount), x.currency, x.fx_rate), 0),
           overdue: inv.filter((x) => x.due_date && x.due_date < today()),
         };
       }
@@ -86,8 +87,8 @@ export default function Dashboard() {
     d.clients && { icon: Users, label: t('k_leads'), v: d.clients.filter((c: any) => c.status === 'lead' && c.created_at >= new Date(Date.now() - 30 * 864e5).toISOString()).length, route: 'clients' },
     d.ct && { icon: FileSignature, label: t('k_contracts'), v: d.ct.filter((c: any) => c.status === 'active').length, route: 'admin' },
     d.expiring && { icon: CalendarClock, label: t('k_expiring'), v: d.expiring.length, route: 'admin', warn: d.expiring.length > 0 },
-    d.fin && { icon: Wallet, label: t('k_receivable'), v: fmtMoney(lang, d.fin.rec), route: 'finance', sm: true, warn: d.fin.overdue.length > 0 },
-    d.pipe != null && { icon: Target, label: t('k_pipeline'), v: fmtMoney(lang, d.pipe), route: 'sales', sm: true },
+    d.fin && { icon: Wallet, label: t('k_receivable'), v: fmtMoney(lang, d.fin.rec, base), route: 'finance', sm: true, warn: d.fin.overdue.length > 0 },
+    d.pipe != null && { icon: Target, label: t('k_pipeline'), v: fmtMoney(lang, d.pipe, base), route: 'sales', sm: true },
     d.wos && { icon: Wrench, label: t('k_open_wo'), v: d.wos.length, route: 'maintenance' },
     d.pms && { icon: CalendarX, label: t('k_pm_overdue'), v: d.pms.length, route: 'maintenance', warn: d.pms.length > 0 },
     d.stopped && { icon: OctagonAlert, label: t('k_stopped'), v: d.stopped.length, route: 'maintenance', warn: d.stopped.length > 0 },
@@ -129,12 +130,12 @@ export default function Dashboard() {
         {d.fin && <section className="card span2">
           <h2 className="card-title"><Landmark size={16} aria-hidden="true" /> {t('finance_card')}</h2>
           <div className="fin-row">
-            <div><span className="muted small">{t('cash_now')}</span><b>{fmtMoney(lang, d.fin.cash)}</b></div>
-            <div><span className="muted small">{t('income')}</span><b className="txt-green">{fmtMoney(lang, d.fin.inc)}</b></div>
-            <div><span className="muted small">{t('expense')}</span><b className="txt-red">{fmtMoney(lang, d.fin.exp)}</b></div>
-            <div><span className="muted small">{t('net')}</span><b>{fmtMoney(lang, d.fin.inc - d.fin.exp)}</b></div>
-            <div><span className="muted small">{t('receivable')}</span><b>{fmtMoney(lang, d.fin.rec)}</b></div>
-            <div><span className="muted small">{t('payable')}</span><b>{fmtMoney(lang, d.fin.pay)}</b></div>
+            <div><span className="muted small">{t('cash_now')}</span><b>{fmtMoney(lang, d.fin.cash, base)}</b></div>
+            <div><span className="muted small">{t('income')}</span><b className="txt-green">{fmtMoney(lang, d.fin.inc, base)}</b></div>
+            <div><span className="muted small">{t('expense')}</span><b className="txt-red">{fmtMoney(lang, d.fin.exp, base)}</b></div>
+            <div><span className="muted small">{t('net')}</span><b>{fmtMoney(lang, d.fin.inc - d.fin.exp, base)}</b></div>
+            <div><span className="muted small">{t('receivable')}</span><b>{fmtMoney(lang, d.fin.rec, base)}</b></div>
+            <div><span className="muted small">{t('payable')}</span><b>{fmtMoney(lang, d.fin.pay, base)}</b></div>
           </div>
         </section>}
       </div>

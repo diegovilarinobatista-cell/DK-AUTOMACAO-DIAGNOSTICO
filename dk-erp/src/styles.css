@@ -323,3 +323,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 @media (max-width: 900px) { .bell-pop { left: 12px; top: 60px; } }
+
+/* ===== fase 5 ===== */
+.side-branch select, .side-company select { width: 100%; background: var(--side2); color: #e8eaed; border: 1px solid #2b3038; border-radius: 8px; padding: 7px 8px; }
+.side-branch { margin-top: 10px; }
+.side-company { display: flex; align-items: center; gap: 6px; color: #8d939c; }
+.side-hint { color: #8d939c; margin: 0; }
+.trial-bar { background: var(--gold-s); border: 1px solid #efe1b6; color: #6b5517; padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
+.trial-bar.over { background: #fde8e6; border-color: #f0c9c4; color: var(--red); }
+.signup { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 900px; }
+.signup .login { max-width: 460px; }
+.signup .login h1 { display: flex; align-items: center; gap: 8px; }
+.plans { flex: 1; min-width: 260px; max-width: 360px; display: flex; flex-direction: column; gap: 10px; color: #e8eaed; }
+.plans h2 { color: #fff; }
+.plan { color: var(--ink); padding: 14px; }
+.plan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.plan-price { font-family: 'Space Grotesk'; font-size: 20px; font-weight: 700; } .plan-price small { font-size: 12px; color: var(--muted); font-weight: 500; }
+@media (display-mode: standalone) { .topbar { padding-top: env(safe-area-inset-top); } }

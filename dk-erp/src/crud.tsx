@@ -7,13 +7,14 @@ import { enumOptions, deptName, fmtDate, fmtDateTime, fmtMoney } from './i18n';
 export type Field = {
   key: string; label: string;
   type?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'datetime' | 'number' | 'money' | 'textarea' | 'select' | 'ref' | 'bool' | 'keywords' | 'lines';
-  group?: string; ref?: 'department' | 'member' | 'client' | 'supplier' | 'item' | 'account' | 'campaign' | 'opp' | 'equipment' | 'project';
+  group?: string; ref?: 'department' | 'member' | 'client' | 'supplier' | 'item' | 'account' | 'campaign' | 'opp' | 'equipment' | 'project' | 'branch';
   required?: boolean; list?: boolean; full?: boolean; hint?: string; def?: any; ro?: boolean; render?: (row: any) => React.ReactNode; num?: boolean;
 };
 
 export function useRefLabel() {
-  const { depts, members, clients, suppliers, items, accounts, campaigns, opps, equipment, projects, lang } = useApp();
+  const { depts, members, clients, suppliers, items, accounts, campaigns, opps, equipment, projects, branches, lang } = useApp();
   return (ref: string | undefined, id: any) => {
+    if (ref === 'branch') return branches.find((x) => x.id === id)?.name || '—';
     if (ref === 'equipment') { const x = equipment.find((y) => y.id === id); return x ? x.code + ' · ' + x.name : '—'; }
     if (ref === 'project') { const x = projects.find((y) => y.id === id); return x ? x.code + ' · ' + x.name : '—'; }
     if (ref === 'item') { const i = items.find((x) => x.id === id); return i ? (i.sku ? i.sku + ' · ' : '') + i.name : '—'; }
@@ -49,7 +50,7 @@ export function CellValue({ f, row }: { f: Field; row: any }) {
 }
 
 export function FieldInput({ f, value, onChange }: { f: Field; value: any; onChange: (v: any) => void }) {
-  const { lang, depts, members, clients, suppliers, items, accounts, campaigns, opps, equipment, projects } = useApp();
+  const { lang, depts, members, clients, suppliers, items, accounts, campaigns, opps, equipment, projects, branches } = useApp();
   const id = 'f_' + f.key;
   let input: React.ReactNode;
   const common = { id, required: f.required };
@@ -67,6 +68,7 @@ export function FieldInput({ f, value, onChange }: { f: Field; value: any; onCha
         : f.ref === 'opp' ? opps.map((x) => ({ value: x.id, label: x.title }))
         : f.ref === 'equipment' ? equipment.filter((x) => x.status !== 'retired').map((x) => ({ value: x.id, label: x.code + ' · ' + x.name }))
         : f.ref === 'project' ? projects.map((x) => ({ value: x.id, label: x.code + ' · ' + x.name }))
+        : f.ref === 'branch' ? branches.filter((x) => x.active).map((x) => ({ value: x.id, label: x.name }))
         : suppliers.map((c) => ({ value: c.id, label: c.name }));
       input = <select {...common} value={value ?? ''} onChange={(ev) => onChange(ev.target.value || null)}><option value="">—</option>{opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>; break;
     }
@@ -113,12 +115,16 @@ export function cleanPayload(fields: Field[], v: any) {
   return out;
 }
 
+export const BRANCH_TABLES = new Set(['erp_members', 'erp_equipment', 'erp_work_orders', 'erp_tasks', 'erp_invoices', 'erp_items', 'erp_projects', 'erp_events', 'erp_inbox', 'erp_purchase_orders', 'erp_fin_accounts', 'erp_quotes']);
+
 export function CrudTable({ table, module, title, fields, order = 'created_at', asc = false, filterKey, onOpen, newLabel, extraFilter, reloadKey, onChanged, fixed, onNew, noEdit, rowsHook, select = '*' }: {
   table: string; module: string; title?: string; fields: Field[]; order?: string; asc?: boolean; filterKey?: string;
   onOpen?: (row: any) => void; newLabel?: string; extraFilter?: (q: any) => any; reloadKey?: any; onChanged?: () => void; fixed?: Record<string, any>;
   onNew?: () => void; noEdit?: boolean; rowsHook?: (rows: any[]) => void; select?: string;
 }) {
-  const { t, company, perms, toast, e, lang } = useApp();
+  const { t, company, perms, toast, e, lang, branch, branches } = useApp();
+  const withBranch = BRANCH_TABLES.has(table) && branches.length > 0;
+  if (withBranch && !fields.some((f) => f.key === 'branch_id')) fields = [...fields, { key: 'branch_id', label: t('branch'), type: 'ref', ref: 'branch', list: !branch, def: branch || undefined }];
   const [rows, setRows] = useState<any[] | null>(null);
   const [q, setQ] = useState('');
   const [fv, setFv] = useState('');
@@ -131,6 +137,7 @@ export function CrudTable({ table, module, title, fields, order = 'created_at', 
   const load = async () => {
     let query = sb.from(table).select(select).eq('company_id', company.id).order(order, { ascending: asc }).limit(1000);
     if (extraFilter) query = extraFilter(query);
+    if (branch && BRANCH_TABLES.has(table)) query = query.eq('branch_id', branch);
     const { data, error } = await query;
     if (error) { toast(errMsg(error) === 'PERM' ? t('perm_denied') : errMsg(error), 'err'); setRows([]); return; }
     setRows(data || []); rowsHook?.(data || []);
