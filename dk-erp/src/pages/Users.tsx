@@ -3,6 +3,7 @@ import { Plus, Database, Trash2 } from 'lucide-react';
 import { sb, can, errMsg } from '../supabase';
 import { useApp, Modal, Badge, Tabs, Empty } from '../ui';
 import { deptName, fmtDateTime } from '../i18n';
+import { CrudTable, Field } from '../crud';
 
 const MODULES = ['dashboard', 'secretariat', 'tasks', 'clients', 'admin', 'finance', 'sales', 'marketing', 'hr', 'purchasing', 'inventory', 'maintenance', 'engineering', 'automation', 'users', 'audit'];
 const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'admin'];
@@ -12,7 +13,7 @@ export default function Users() {
   const [tab, setTab] = useState('members');
   const tabs = [{ id: 'members', label: t('members') }, { id: 'roles', label: t('roles') }];
   if (can(perms, 'audit', 'view')) tabs.push({ id: 'audit', label: t('audit') });
-  if (can(perms, 'users', 'admin')) tabs.push({ id: 'demo', label: t('demo_data') });
+  if (can(perms, 'users', 'admin')) tabs.push({ id: 'auto', label: t('automations') }, { id: 'demo', label: t('demo_data') });
   return (
     <div className="page">
       <div className="page-head"><h1>{t('m_users')}</h1></div>
@@ -20,6 +21,7 @@ export default function Users() {
       {tab === 'members' && <Members />}
       {tab === 'roles' && <Roles />}
       {tab === 'audit' && <Audit />}
+      {tab === 'auto' && <Automations />}
       {tab === 'demo' && <Demo />}
     </div>
   );
@@ -339,6 +341,7 @@ function Demo() {
     const { data, error } = await sb.rpc('erp_clear_demo', { p_company: company.id });
     setBusy(false);
     if (error) { toast(errMsg(error), 'err'); return; }
+    await sb.from('erp_notifications').delete().eq('member_id', me.id).eq('is_demo', true);
     toast(t('deleted') + ': ' + data); await reloadRefs();
   };
   return (
@@ -349,5 +352,35 @@ function Demo() {
         <button className="btn ghost danger" disabled={busy} onClick={clear}><Trash2 size={16} aria-hidden="true" /> {t('clear_demo')}</button>
       </div>
     </div>
+  );
+}
+
+function Automations() {
+  const { t, company, toast } = useApp();
+  const [rk, setRk] = useState(0);
+  const fields: Field[] = [
+    { key: 'name', label: t('name'), required: true, list: true, full: true },
+    { key: 'event', label: t('event'), type: 'select', group: 'automation_event', required: true, def: 'task_overdue', list: true },
+    { key: 'action', label: t('action'), type: 'select', group: 'automation_action', required: true, def: 'notify', list: true },
+    { key: 'target_type', label: t('target_type'), type: 'select', group: 'target_type', required: true, def: 'department', list: true },
+    { key: 'target_department_id', label: t('target_department'), type: 'ref', ref: 'department', list: true },
+    { key: 'target_member_id', label: t('target_member'), type: 'ref', ref: 'member' },
+    { key: 'task_title', label: t('task_title') },
+    { key: 'days', label: t('days_ahead'), type: 'number', def: 0, num: true },
+    { key: 'active', label: t('active'), type: 'bool', def: true, list: true },
+    { key: 'last_run', label: t('last_run'), type: 'datetime', ro: true, list: true },
+  ];
+  const run = async () => {
+    await sb.from('erp_automations').update({ last_run: null }).eq('company_id', company.id);
+    const { data, error } = await sb.rpc('erp_run_automations', { p_company: company.id });
+    if (error) { toast(errMsg(error), 'err'); return; }
+    toast(t('saved') + ' · ' + data); setRk((x) => x + 1);
+  };
+  return (
+    <>
+      <p className="hint-bar">{t('automations_hint')}</p>
+      <div className="toolbar"><div className="spacer" /><button className="btn" onClick={run}>{t('run_now')}</button></div>
+      <CrudTable key={rk} table="erp_automations" module="users" fields={fields} filterKey="event" order="created_at" asc newLabel={t('new_automation')} />
+    </>
   );
 }

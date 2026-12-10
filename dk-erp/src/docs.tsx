@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, Printer, Send, CheckCircle2, XCircle, Receipt, PackageCheck, FileOutput, Ban } from 'lucide-react';
+import { Plus, Trash2, Printer, Send, CheckCircle2, XCircle, Receipt, PackageCheck, FileOutput, Ban, MessageCircle, Mail } from 'lucide-react';
 import { sb, can, errMsg } from './supabase';
 import { useApp, Modal, Badge, toneFor, DemoTag } from './ui';
 import { Field, FieldInput, cleanPayload, useRefLabel } from './crud';
@@ -68,6 +68,7 @@ export function DocEditor({ kind, id, onClose, onChanged }: { kind: DocKind; id:
   const [dirty, setDirty] = useState(false);
   const [pay, setPay] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [party, setParty] = useState<any>(null);
   const hf = headerFields(kind, t);
   const fail = (err: any) => { toast(errMsg(err) === 'PERM' ? t('perm_denied') : errMsg(err), 'err'); };
 
@@ -76,6 +77,8 @@ export function DocEditor({ kind, id, onClose, onChanged }: { kind: DocKind; id:
     const [d, l] = await Promise.all([sb.from(c.table).select('*').eq('id', docId).single(), sb.from(c.lines).select('*').eq(c.fk, docId).order('position')]);
     if (d.error) { fail(d.error); return; }
     setDoc(d.data); setHead(d.data); setLines(l.data || []); setDirty(false);
+    if (d.data.client_id) sb.from('erp_clients').select('name,phone,email').eq('id', d.data.client_id).maybeSingle().then(({ data }) => setParty(data));
+    else if (d.data.supplier_id) sb.from('erp_suppliers').select('name,phone,email').eq('id', d.data.supplier_id).maybeSingle().then(({ data }) => setParty(data));
   };
   useEffect(() => { load(); }, [id]);
 
@@ -215,6 +218,9 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
 
         <div className="form-actions start doc-actions">
           <button type="button" className="btn ghost" onClick={print}><Printer size={16} aria-hidden="true" /> {t('print')}</button>
+          {party && status !== 'draft' && (() => { const msg = shareText(kind, doc, company.name, remaining, lang); const ph = String(party.phone || '').replace(/[^0-9]/g, ''); return <>
+            {ph ? <a className="btn ghost" target="_blank" rel="noopener" href={`https://wa.me/${ph.length <= 9 ? '34' + ph : ph}?text=${encodeURIComponent(msg)}`}><MessageCircle size={16} aria-hidden="true" /> {t('send_whatsapp')}</a> : null}
+            {party.email && <a className="btn ghost" href={`mailto:${party.email}?subject=${encodeURIComponent((doc.number || '') + ' · ' + company.name)}&body=${encodeURIComponent(msg)}`}><Mail size={16} aria-hidden="true" /> {t('send_email')}</a>}</>; })()}
           {kind === 'sale' && status === 'draft' && can(perms, 'finance', 'edit') && <button type="button" className="btn primary" disabled={busy || lines.length === 0} onClick={() => setStatus('issued', t('issue_confirm'))}><Send size={16} aria-hidden="true" /> {t('issue')}</button>}
           {kind === 'purchase' && status === 'draft' && can(perms, 'finance', 'edit') && <button type="button" className="btn primary" disabled={busy} onClick={() => setStatus('issued')}><CheckCircle2 size={16} aria-hidden="true" /> {t('issue')}</button>}
           {(kind === 'sale' || kind === 'purchase') && ['issued', 'partial'].includes(status) && can(perms, 'finance', 'create') && <button type="button" className="btn primary" onClick={() => setPay({ account_id: accounts[0]?.id, date: new Date().toISOString().slice(0, 10), amount: remaining })}><Receipt size={16} aria-hidden="true" /> {t('register_payment')}</button>}
@@ -252,4 +258,16 @@ ${doc.is_demo ? '<p style="color:#7a4fb8"><b>DEMO</b> — datos de demostración
       </Modal>}
     </Modal>
   );
+}
+
+function shareText(kind: DocKind, doc: any, company: string, remaining: number, lang: string) {
+  const m = (v: number) => fmtMoney(lang as any, v);
+  const L = lang === 'pt' ? 0 : lang === 'es' ? 1 : 2;
+  const pick = (a: [string, string, string]) => a[L];
+  if (kind === 'quote') return pick([`Olá! Segue a proposta ${doc.number} da ${company}, total ${m(doc.total)}, válida até ${fmtDate(lang as any, doc.valid_until)}. Fico à disposição.`, `¡Hola! Te envío el presupuesto ${doc.number} de ${company}, total ${m(doc.total)}, válido hasta ${fmtDate(lang as any, doc.valid_until)}. Quedo a tu disposición.`, `Hello! Here is quote ${doc.number} from ${company}, total ${m(doc.total)}, valid until ${fmtDate(lang as any, doc.valid_until)}.`]);
+  if (kind === 'sale') return remaining > 0
+    ? pick([`Olá! Lembrete da fatura ${doc.number} da ${company}: ${m(remaining)} pendente, vencimento ${fmtDate(lang as any, doc.due_date)}. Obrigado!`, `¡Hola! Te recordamos la factura ${doc.number} de ${company}: ${m(remaining)} pendiente, vencimiento ${fmtDate(lang as any, doc.due_date)}. ¡Gracias!`, `Hello! Reminder for invoice ${doc.number} from ${company}: ${m(remaining)} outstanding, due ${fmtDate(lang as any, doc.due_date)}. Thanks!`])
+    : pick([`Olá! Confirmamos o recebimento da fatura ${doc.number}. Obrigado!`, `¡Hola! Confirmamos el cobro de la factura ${doc.number}. ¡Gracias!`, `Hello! Payment for invoice ${doc.number} received. Thank you!`]);
+  if (kind === 'po') return pick([`Olá! Segue o pedido de compra ${doc.number} da ${company}, total ${m(doc.total)}. Por favor confirme o prazo de entrega.`, `¡Hola! Te envío el pedido de compra ${doc.number} de ${company}, total ${m(doc.total)}. Por favor confirma el plazo de entrega.`, `Hello! Purchase order ${doc.number} from ${company}, total ${m(doc.total)}. Please confirm delivery date.`]);
+  return `${doc.number || ''} · ${company}`;
 }

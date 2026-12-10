@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, LogIn, LogOut, CalendarDays } from 'lucide-react';
-import { sb, errMsg } from '../supabase';
+import { Clock, LogIn, LogOut, CalendarDays, CalendarPlus, Copy } from 'lucide-react';
+import { sb, errMsg, SUPABASE_URL } from '../supabase';
 import { useApp, Empty } from '../ui';
 import { fmtDateTime } from '../i18n';
 import { LeaveList, hoursOf, fmtH } from './HR';
@@ -54,6 +54,30 @@ export default function Me() {
       </div>
       <h2>{t('my_leave')}</h2>
       <LeaveList />
+      <CalendarFeed />
     </div>
+  );
+}
+
+function CalendarFeed() {
+  const { t, company, me, toast } = useApp();
+  const [tok, setTok] = useState<string | null | undefined>(undefined);
+  const load = () => sb.from('erp_calendar_tokens').select('token').eq('member_id', me.id).maybeSingle().then(({ data }) => setTok(data?.token || null));
+  useEffect(() => { load(); }, []);
+  const url = tok ? `${SUPABASE_URL}/functions/v1/erp-ics?t=${tok}` : '';
+  const create = async () => { const { error } = await sb.from('erp_calendar_tokens').insert({ member_id: me.id, company_id: company.id }); if (error) toast(errMsg(error), 'err'); load(); };
+  const revoke = async () => { if (!confirm(t('revoke') + '?')) return; await sb.from('erp_calendar_tokens').delete().eq('member_id', me.id); load(); };
+  const copy = async () => { try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { toast(url); } };
+  return (
+    <section className="card">
+      <h2 className="card-title"><CalendarPlus size={16} aria-hidden="true" /> {t('calendar_feed')}</h2>
+      <p className="muted small">{t('calendar_hint')}</p>
+      {tok === undefined ? null : tok ? <div className="inline-form">
+        <input aria-label={t('calendar_feed')} readOnly value={url} className="grow mono" onFocus={(ev) => ev.target.select()} />
+        <button className="btn primary sm" onClick={copy}><Copy size={14} aria-hidden="true" /> {t('copy')}</button>
+        <a className="btn sm ghost" href={url.replace(/^https:/, 'webcal:')}>webcal</a>
+        <button className="btn sm ghost danger" onClick={revoke}>{t('revoke')}</button>
+      </div> : <button className="btn" onClick={create}>{t('create_link')}</button>}
+    </section>
   );
 }

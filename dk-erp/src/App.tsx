@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser, Wrench, FolderKanban, Cpu } from 'lucide-react';
+import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser, Wrench, FolderKanban, Cpu, Bot, FileBarChart } from 'lucide-react';
 import { sb, Perms, can, errMsg } from './supabase';
 import { Lang, detectLang } from './i18n';
 import { AppCtx, makeT, useToastState } from './ui';
@@ -21,9 +21,14 @@ import Maintenance, { EquipmentByToken } from './pages/Maintenance';
 import Projects from './pages/Projects';
 import Automation from './pages/Automation';
 import Portal from './pages/Portal';
+import AI from './pages/AI';
+import Reports from './pages/Reports';
+import { NotificationBell } from './notify';
 
 const ROUTES = [
   { id: 'dashboard', mod: 'dashboard', icon: LayoutDashboard, label: 'm_dashboard', C: Dashboard },
+  { id: 'ai', mod: null, icon: Bot, label: 'm_ai', C: AI },
+  { id: 'reports', mod: 'dashboard', icon: FileBarChart, label: 'm_reports', C: Reports },
   { id: 'secretariat', mod: 'secretariat', icon: Inbox, label: 'm_secretariat', C: Secretariat },
   { id: 'tasks', mod: 'tasks', icon: ListChecks, label: 'm_tasks', C: Tasks },
   { id: 'clients', mod: 'clients', icon: Users, label: 'm_clients', C: Clients },
@@ -203,7 +208,7 @@ export default function App() {
     <AppCtx.Provider value={ctx}>
       <div className={'shell' + (nav ? ' nav-open' : '')}>
         <aside className="side">
-          <Logo />
+          <div className="side-top"><Logo /><NotificationBell dark /></div>
           <nav aria-label="Menu">{visible.map((r) => { const I = r.icon; return <a key={r.id} href={'#/' + r.id} className={cur.id === r.id ? 'on' : ''} aria-current={cur.id === r.id ? 'page' : undefined} onClick={(ev) => { ev.preventDefault(); go(r.id); }}><I size={18} aria-hidden="true" /> {t(r.label)}</a>; })}</nav>
           <div className="side-foot">
             <div className="me"><span className="avatar" aria-hidden="true">{(boot.me.full_name || '?').slice(0, 1)}</span><span><b>{boot.me.full_name}</b><br /><span className="small">{boot.me.email}</span></span></div>
