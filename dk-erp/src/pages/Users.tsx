@@ -225,14 +225,14 @@ function Demo() {
         ]),
         sb.from('erp_events').insert([
           { ...D, title: '[DEMO] Visita técnica Panificadora Ejemplo', kind: 'visit', starts_at: new Date(Date.now() + 2 * 864e5).toISOString(), location: 'Madrid', client_id: c0, attendees: [me.id] },
-          { ...D, title: '[DEMO] Reunión comercial Envases Norte', kind: 'meeting', starts_at: new Date(Date.now() + 4 * 864e5).toISOString(), location: 'Online' },
+          { ...D, title: '[DEMO] Reunión comercial Envases Norte', kind: 'meeting', attendees: [], starts_at: new Date(Date.now() + 4 * 864e5).toISOString(), location: 'Online' },
         ]),
         sb.from('erp_contracts').insert([{ ...D, title: '[DEMO] Contrato de mantenimiento preventivo', counterparty_type: 'client', client_id: c0, start_date: day(-345), end_date: day(20), value: 12000, status: 'active', notice_days: 30 }]),
         sb.from('erp_suppliers').insert([{ ...D, name: '[DEMO] Distribuidor Eléctrico Centro', category: 'Material eléctrico', rating: 4 }]),
         sb.from('erp_assets').insert([{ ...D, name: '[DEMO] Furgoneta de servicio', category: 'Vehículo', location: 'Madrid', status: 'in_use', responsible_member_id: me.id }]),
         sb.from('erp_documents').insert([{ ...D, title: '[DEMO] Certificado de seguro de responsabilidad civil', folder: 'legal', expires_at: day(60) }]),
         sb.from('erp_tasks').insert([
-          { ...D, title: '[DEMO] Enviar informe de la última intervención', department_id: dep('J'), assignee_member_id: me.id, priority: 'high', due_date: day(-2) },
+          { ...D, title: '[DEMO] Enviar informe de la última intervención', department_id: dep('J'), assignee_member_id: me.id, priority: 'high', requires_approval: false, due_date: day(-2) },
           { ...D, title: '[DEMO] Aprobar compra de repuestos', department_id: dep('H'), assignee_member_id: me.id, priority: 'medium', due_date: day(3), requires_approval: true },
         ]),
       ];
