@@ -4,7 +4,7 @@ import { sb, can, errMsg } from '../supabase';
 import { useApp, Modal, Badge, Tabs, Empty } from '../ui';
 import { deptName, fmtDateTime } from '../i18n';
 
-const MODULES = ['dashboard', 'secretariat', 'tasks', 'clients', 'admin', 'finance', 'sales', 'marketing', 'hr', 'purchasing', 'inventory', 'users', 'audit'];
+const MODULES = ['dashboard', 'secretariat', 'tasks', 'clients', 'admin', 'finance', 'sales', 'marketing', 'hr', 'purchasing', 'inventory', 'maintenance', 'engineering', 'automation', 'users', 'audit'];
 const ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export', 'admin'];
 
 export default function Users() {
@@ -286,6 +286,49 @@ function Demo() {
       ]));
       await one(sb.from('erp_hr_records').upsert({ ...D, member_id: me.id, job_title: 'Director general', department_id: dep('A'), contract_type: 'indefinite', start_date: '2020-01-01', weekly_hours: 40, vacation_days: 22 }, { onConflict: 'member_id', ignoreDuplicates: true }));
       await one(sb.from('erp_leave_requests').insert({ ...D, member_id: me.id, kind: 'vacation', start_date: day(30), end_date: day(34), reason: 'Vacaciones de prueba' }));
+      // ===== Fase 3 =====
+      const ts = (dd: number, h = 9) => { const x = new Date(Date.now() + dd * 864e5); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+      const eqs = await one(sb.from('erp_equipment').insert([
+        { ...D, name: '[DEMO] Embolsadora HARTMANN línea 3', client_id: c0, category: 'Envasado', location: 'Nave 1 · Línea 3', manufacturer: 'Hartmann', model: 'HB-400', criticality: 'A', hours_per_day: 16 },
+        { ...D, name: '[DEMO] Compresor de tornillo 15 kW', client_id: c0, category: 'Aire comprimido', location: 'Sala técnica', manufacturer: 'Atlas Copco', model: 'GA15', criticality: 'B', hours_per_day: 16 },
+        { ...D, name: '[DEMO] Cinta transportadora salida', client_id: cl.data![1].id, category: 'Transporte', location: 'Expedición', criticality: 'C', hours_per_day: 8 },
+      ]).select());
+      const plans = await one(sb.from('erp_pm_plans').insert([
+        { ...D, equipment_id: eqs[0].id, title: 'Lubricación y reapriete', frequency_days: 30, next_due: day(-2), checklist: ['Engrasar cadenas', 'Reapretar bornas del motor', 'Revisar sensores de corte'], assignee_member_id: me.id, estimated_minutes: 90 },
+        { ...D, equipment_id: eqs[1].id, title: 'Cambio de filtros y purga', frequency_days: 90, next_due: day(12), checklist: ['Filtro de aire', 'Filtro de aceite', 'Purga de condensados'], estimated_minutes: 60 },
+      ]).select());
+      void plans;
+      await one(sb.rpc('erp_pm_generate', { p_company: cid, p_days: 7 }));
+      const wo1 = await one(sb.from('erp_work_orders').insert({ ...D, equipment_id: eqs[0].id, kind: 'corrective', priority: 'urgent', title: 'Alarma del variador · motor de arrastre parado', equipment_stopped: true, assignee_member_id: me.id, reported_at: ts(-20, 8), failure_mode: 'Sobrecorriente' }).select().single());
+      await one(sb.from('erp_work_orders').update({ status: 'in_progress', started_at: ts(-20, 9) }).eq('id', wo1.id));
+      await one(sb.from('erp_wo_parts').insert({ company_id: cid, wo_id: wo1.id, item_id: its[0].id, qty: 1 }));
+      await one(sb.from('erp_time_logs').insert({ ...D, member_id: me.id, wo_id: wo1.id, date: day(-20), minutes: 150, note: 'Diagnóstico y sustitución de contactor' }));
+      await one(sb.from('erp_work_orders').update({ status: 'done', finished_at: ts(-20, 11), downtime_minutes: 180, cause: 'Contactor con contactos soldados', action_taken: 'Sustituido contactor 25 A y verificados parámetros del variador.' }).eq('id', wo1.id));
+      const wo2 = await one(sb.from('erp_work_orders').insert({ ...D, equipment_id: eqs[0].id, kind: 'corrective', priority: 'high', title: 'Sensor de corte no detecta film', reported_at: ts(-6, 10) }).select().single());
+      await one(sb.from('erp_work_orders').update({ status: 'done', started_at: ts(-6, 11), finished_at: ts(-6, 12), downtime_minutes: 45, cause: 'Sensor sucio', action_taken: 'Limpieza y ajuste de sensibilidad.' }).eq('id', wo2.id));
+      await one(sb.from('erp_work_orders').insert({ ...D, equipment_id: eqs[1].id, kind: 'inspection', priority: 'medium', title: 'Ruido en rodamiento del motor', due_date: day(4), assignee_member_id: me.id }));
+      await one(sb.from('erp_oee_records').insert([
+        { ...D, equipment_id: eqs[0].id, date: day(-3), shift: 'Mañana', planned_minutes: 480, downtime_minutes: 35, ideal_cycle_seconds: 1.2, total_count: 19800, good_count: 19420 },
+        { ...D, equipment_id: eqs[0].id, date: day(-2), shift: 'Mañana', planned_minutes: 480, downtime_minutes: 12, ideal_cycle_seconds: 1.2, total_count: 21500, good_count: 21180 },
+        { ...D, equipment_id: eqs[0].id, date: day(-1), shift: 'Tarde', planned_minutes: 480, downtime_minutes: 60, ideal_cycle_seconds: 1.2, total_count: 17200, good_count: 16700 },
+      ]));
+      const prj = await one(sb.from('erp_projects').insert({ ...D, name: 'Retrofit cuadro eléctrico línea 2', client_id: cl.data![1].id, quote_id: q.id, status: 'active', start_date: day(-10), due_date: day(40), budget: 8500, budget_hours: 60, hourly_rate: 45, progress: 25, manager_member_id: me.id, description: 'Sustitución del cuadro, variadores nuevos y puesta en marcha.' }).select().single());
+      await one(sb.from('erp_time_logs').insert([
+        { ...D, member_id: me.id, project_id: prj.id, date: day(-9), minutes: 240, note: 'Levantamiento en planta' },
+        { ...D, member_id: me.id, project_id: prj.id, date: day(-5), minutes: 360, note: 'Esquemas eléctricos' },
+      ]));
+      await one(sb.from('erp_tasks').insert([
+        { ...D, title: '[DEMO] Pedir armario y protecciones', project_id: prj.id, client_id: cl.data![1].id, department_id: dep('J'), assignee_member_id: me.id, priority: 'high', requires_approval: false, due_date: day(5) },
+        { ...D, title: '[DEMO] Programar variadores', project_id: prj.id, client_id: cl.data![1].id, department_id: dep('L'), assignee_member_id: me.id, priority: 'medium', requires_approval: false, due_date: day(25) },
+      ]));
+      const dev = await one(sb.from('erp_devices').insert([
+        { ...D, equipment_id: eqs[0].id, client_id: c0, kind: 'plc', tag: 'PLC-L3', brand: 'Omron', model: 'CQM1H-CPU51', firmware: '2.0', ip_address: '—', software: 'CX-Programmer' },
+        { ...D, equipment_id: eqs[0].id, client_id: c0, kind: 'drive', tag: 'VF-ARR', brand: 'Siemens', model: 'G120C 2,2 kW', firmware: '4.7', software: 'Startdrive' },
+      ]).select());
+      await one(sb.from('erp_device_backups').insert([
+        { ...D, device_id: dev[0].id, version: 'v1.0', reason: 'Copia inicial antes de intervenir' },
+        { ...D, device_id: dev[0].id, version: 'v1.1', reason: 'Ajuste de temporizador de corte' },
+      ]));
       toast(t('saved')); await reloadRefs();
     } catch (err) { toast(errMsg(err), 'err'); }
     setBusy(false);

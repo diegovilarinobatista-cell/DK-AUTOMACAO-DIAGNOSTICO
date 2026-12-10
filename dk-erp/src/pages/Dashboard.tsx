@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CalendarClock, Inbox, ListChecks, Users, FileSignature, Clock, BadgeCheck, Landmark, Wallet, Target, Package } from 'lucide-react';
+import { AlertTriangle, CalendarClock, Inbox, ListChecks, Users, FileSignature, Clock, BadgeCheck, Landmark, Wallet, Target, Package, Wrench, CalendarX, OctagonAlert } from 'lucide-react';
 import { sb, can } from '../supabase';
 import { useApp, Badge, toneFor, Empty, DemoTag } from '../ui';
 import { deptName, fmtDate, fmtDateTime, fmtMoney } from '../i18n';
@@ -16,7 +16,7 @@ export default function Dashboard() {
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
       const in7 = new Date(Date.now() + 7 * 864e5).toISOString();
       const none = Promise.resolve({ data: null });
-      const [inbox, tasks, clients, contracts, events, invs, txs, accs, opps, items, leaves] = await Promise.all([
+      const [inbox, tasks, clients, contracts, events, invs, txs, accs, opps, items, leaves, wos, pms, eqs] = await Promise.all([
         can(perms, 'secretariat', 'view') ? sb.from('erp_inbox').select('id,subject,status,priority,department_id,created_at,is_demo').eq('company_id', cid).order('created_at', { ascending: false }).limit(500) : Promise.resolve({ data: null }),
         sb.from('erp_tasks').select('id,title,status,due_date,department_id,assignee_member_id,priority,requires_approval,approved_by,is_demo').eq('company_id', cid).limit(2000),
         can(perms, 'clients', 'view') ? sb.from('erp_clients').select('id,status,created_at').eq('company_id', cid).limit(5000) : Promise.resolve({ data: null }),
@@ -28,6 +28,9 @@ export default function Dashboard() {
         can(perms, 'sales', 'view') ? sb.from('erp_opportunities').select('stage,value,probability').eq('company_id', cid).limit(5000) : none,
         can(perms, 'inventory', 'view') ? sb.from('erp_items').select('id,name,stock,min_stock,unit,active,is_demo').eq('company_id', cid).limit(5000) : none,
         can(perms, 'hr', 'approve') ? sb.from('erp_leave_requests').select('id,member_id,start_date,status,is_demo').eq('company_id', cid).eq('status', 'pending').limit(200) : none,
+        can(perms, 'maintenance', 'view') ? sb.from('erp_work_orders').select('id,status').eq('company_id', cid).not('status', 'in', '(done,cancelled)').limit(5000) : none,
+        can(perms, 'maintenance', 'view') ? sb.from('erp_pm_plans').select('id,title,next_due,is_demo').eq('company_id', cid).eq('active', true).lt('next_due', today()).limit(200) : none,
+        can(perms, 'maintenance', 'view') ? sb.from('erp_equipment').select('id,code,name,status,is_demo').eq('company_id', cid).eq('status', 'stopped').limit(200) : none,
       ]);
       let fin: any = null;
       if (invs.data) {
@@ -54,7 +57,7 @@ export default function Dashboard() {
       const expiring = ct ? ct.filter((c) => c.status === 'active' && c.end_date && (new Date(c.end_date + 'T12:00:00').getTime() - Date.now()) / 864e5 <= (c.notice_days ?? 30)) : null;
       const byDept: Record<string, number> = {};
       open.forEach((x) => { const k = x.department_id || 'none'; byDept[k] = (byDept[k] || 0) + 1; });
-      setD({ ib, open, overdue, approval, clients: clients.data, ct, expiring, events: events.data, byDept, fin, pipe, lowItems, leaves: leaves.data });
+      setD({ ib, open, overdue, approval, clients: clients.data, ct, expiring, events: events.data, byDept, fin, pipe, lowItems, leaves: leaves.data, wos: wos.data, pms: pms.data, stopped: eqs.data });
     })();
   }, [company.id]);
 
@@ -67,6 +70,8 @@ export default function Dashboard() {
   d.overdue.slice(0, 6).forEach((x: any) => alerts.push({ tone: 'red', text: x.title, sub: t('a_overdue') + ' · ' + fmtDate(lang, x.due_date), route: 'tasks', demo: x.is_demo }));
   (d.expiring || []).slice(0, 4).forEach((c: any) => alerts.push({ tone: 'orange', text: c.title, sub: t('a_contract') + ' ' + fmtDate(lang, c.end_date), route: 'admin', demo: c.is_demo }));
   (openInbox || []).filter((x: any) => x.priority === 'urgent').slice(0, 4).forEach((x: any) => alerts.push({ tone: 'red', text: x.subject, sub: t('a_urgent'), route: 'secretariat', demo: x.is_demo }));
+  (d.stopped || []).slice(0, 5).forEach((x: any) => alerts.push({ tone: 'red', text: x.code + ' · ' + x.name, sub: t('a_stopped'), route: 'maintenance', demo: x.is_demo }));
+  (d.pms || []).slice(0, 5).forEach((x: any) => alerts.push({ tone: 'orange', text: x.title, sub: t('a_pm_due') + ' · ' + fmtDate(lang, x.next_due), route: 'maintenance', demo: x.is_demo }));
   (d.fin?.overdue || []).slice(0, 5).forEach((x: any) => alerts.push({ tone: 'red', text: (x.number || '') + ' · ' + fmtMoney(lang, Number(x.total) - Number(x.paid_amount)), sub: t('a_invoice_overdue') + ' · ' + fmtDate(lang, x.due_date), route: 'finance', demo: x.is_demo }));
   (d.lowItems || []).slice(0, 5).forEach((x: any) => alerts.push({ tone: 'orange', text: x.name, sub: t('a_low_stock') + ' · ' + Number(x.stock) + ' / ' + Number(x.min_stock) + ' ' + x.unit, route: 'inventory', demo: x.is_demo }));
   (d.leaves || []).slice(0, 4).forEach((x: any) => alerts.push({ tone: 'gold', text: members.find((m: any) => m.id === x.member_id)?.full_name || '—', sub: t('a_leave') + ' · ' + fmtDate(lang, x.start_date), route: 'hr', demo: x.is_demo }));
@@ -83,6 +88,9 @@ export default function Dashboard() {
     d.expiring && { icon: CalendarClock, label: t('k_expiring'), v: d.expiring.length, route: 'admin', warn: d.expiring.length > 0 },
     d.fin && { icon: Wallet, label: t('k_receivable'), v: fmtMoney(lang, d.fin.rec), route: 'finance', sm: true, warn: d.fin.overdue.length > 0 },
     d.pipe != null && { icon: Target, label: t('k_pipeline'), v: fmtMoney(lang, d.pipe), route: 'sales', sm: true },
+    d.wos && { icon: Wrench, label: t('k_open_wo'), v: d.wos.length, route: 'maintenance' },
+    d.pms && { icon: CalendarX, label: t('k_pm_overdue'), v: d.pms.length, route: 'maintenance', warn: d.pms.length > 0 },
+    d.stopped && { icon: OctagonAlert, label: t('k_stopped'), v: d.stopped.length, route: 'maintenance', warn: d.stopped.length > 0 },
     d.lowItems && { icon: Package, label: t('k_low_stock'), v: d.lowItems.length, route: 'inventory', warn: d.lowItems.length > 0 },
   ].filter(Boolean) as any[];
 

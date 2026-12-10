@@ -6,7 +6,7 @@ import { Perms } from './supabase';
 export type Ctx = {
   lang: Lang; t: (k: string) => string; e: (g: string, v: any) => string;
   company: any; me: any; perms: Perms; userId: string;
-  depts: any[]; members: any[]; clients: any[]; suppliers: any[]; items: any[]; accounts: any[]; campaigns: any[]; opps: any[];
+  depts: any[]; members: any[]; clients: any[]; suppliers: any[]; items: any[]; accounts: any[]; campaigns: any[]; opps: any[]; equipment: any[]; projects: any[];
   reloadRefs: () => Promise<void>; toast: (msg: string, kind?: 'ok' | 'err') => void;
   go: (route: string) => void;
 };
@@ -38,6 +38,7 @@ export const toneFor = (v: string) => ({
   done: 'green', active: 'green', answered: 'green', approved: 'green', in_use: 'green',
   pending: 'grey', new: 'gold', routed: 'blue', in_progress: 'blue', lead: 'gold', draft: 'grey', registered: 'grey', forwarded: 'blue',
   issued: 'blue', partial: 'orange', paid: 'green', sent: 'blue', accepted: 'green', rejected: 'red', planned: 'grey', finished: 'grey', received: 'green', won: 'green', lost: 'red',
+  open: 'gold', assigned: 'blue', waiting_parts: 'purple', operating: 'green', stopped: 'red', planning: 'grey', on_hold: 'orange', corrective: 'red', preventive: 'blue', predictive: 'purple', improvement: 'green', inspection: 'grey', installation: 'gold',
   income: 'green', expense: 'red', in: 'green', out: 'orange', adjust: 'purple', verbal: 'gold', negotiation: 'orange', proposal: 'blue',
   waiting_approval: 'orange', waiting_third: 'purple', cancelled: 'grey', archived: 'grey', inactive: 'grey', expired: 'red', terminated: 'grey', retired: 'grey', maintenance: 'orange', stored: 'grey',
 } as Record<string, string>)[v] || 'grey';

@@ -40,6 +40,13 @@ function ClientDetail({ client, onClose }: { client: any; onClose: () => void })
   const [tab, setTab] = useState('info');
   const [tasks, setTasks] = useState<any[] | null>(null);
   const [contracts, setContracts] = useState<any[] | null>(null);
+  const portalAdmin = can(perms, 'clients', 'admin') || can(perms, 'users', 'admin');
+  const portalFields: Field[] = [
+    { key: 'full_name', label: t('name'), list: true },
+    { key: 'email', label: t('email'), type: 'email', required: true, list: true },
+    { key: 'user_id', label: t('status'), ro: true, list: true, render: (r) => (r.user_id ? t('linked') : t('pending_signup')) },
+    { key: 'active', label: t('active'), type: 'bool', def: true, list: true },
+  ];
   useEffect(() => {
     sb.from('erp_tasks').select('id,title,status,due_date').eq('client_id', client.id).order('created_at', { ascending: false }).then(({ data }) => setTasks(data || []));
     if (can(perms, 'admin', 'view')) sb.from('erp_contracts').select('id,title,status,end_date,value,currency').eq('client_id', client.id).then(({ data }) => setContracts(data || []));
@@ -52,10 +59,11 @@ function ClientDetail({ client, onClose }: { client: any; onClose: () => void })
   ];
   return (
     <Modal title={client.name} onClose={onClose} wide>
-      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'info', label: t('details') }, { id: 'contacts', label: t('contacts') }, { id: 'tasks', label: t('m_tasks') }, ...(contracts ? [{ id: 'contracts', label: t('contracts') }] : [])]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'info', label: t('details') }, { id: 'contacts', label: t('contacts') }, { id: 'tasks', label: t('m_tasks') }, ...(contracts ? [{ id: 'contracts', label: t('contracts') }] : []), ...(portalAdmin ? [{ id: 'portal', label: t('portal_users') }] : [])]} />
       {tab === 'info' && <dl className="dl">{clientFields(t).map((f) => <React.Fragment key={f.key}><dt>{f.label}</dt><dd><CellValue f={f} row={client} /></dd></React.Fragment>)}</dl>}
       {tab === 'contacts' && <CrudTable table="erp_contacts" module="clients" fields={contactFields} order="name" asc extraFilter={(q) => q.eq('client_id', client.id)} fixed={{ client_id: client.id }} />}
       {tab === 'tasks' && (tasks === null ? <Empty text={t('loading')} /> : tasks.length === 0 ? <Empty /> : <ul className="events">{tasks.map((x) => <li key={x.id}><Badge tone={toneFor(x.status)}>{e('task_status', x.status)}</Badge><span><span className="strong">{x.title}</span><br /><span className="muted small">{fmtDate(lang, x.due_date)}</span></span></li>)}</ul>)}
+      {tab === 'portal' && <><p className="hint-bar">{t('portal_invite_hint')}</p><CrudTable table="erp_portal_users" module="users" fields={portalFields} order="created_at" newLabel={t('invite_portal')} extraFilter={(q) => q.eq('client_id', client.id)} fixed={{ client_id: client.id }} /></>}
       {tab === 'contracts' && contracts && (contracts.length === 0 ? <Empty /> : <ul className="events">{contracts.map((x) => <li key={x.id}><Badge tone={toneFor(x.status)}>{e('contract_status', x.status)}</Badge><span><span className="strong">{x.title}</span><br /><span className="muted small">{fmtDate(lang, x.end_date)} · {fmtMoney(lang, x.value, x.currency)}</span></span></li>)}</ul>)}
     </Modal>
   );

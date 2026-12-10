@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser } from 'lucide-react';
+import { LayoutDashboard, Inbox, ListChecks, Users, Building2, Network, ShieldCheck, Sparkles, LogOut, Menu, Landmark, Target, Megaphone, UserCog, ShoppingCart, Package, CircleUser, Wrench, FolderKanban, Cpu } from 'lucide-react';
 import { sb, Perms, can, errMsg } from './supabase';
 import { Lang, detectLang } from './i18n';
 import { AppCtx, makeT, useToastState } from './ui';
@@ -17,6 +17,10 @@ import HR from './pages/HR';
 import Purchasing from './pages/Purchasing';
 import Inventory from './pages/Inventory';
 import Me from './pages/Me';
+import Maintenance, { EquipmentByToken } from './pages/Maintenance';
+import Projects from './pages/Projects';
+import Automation from './pages/Automation';
+import Portal from './pages/Portal';
 
 const ROUTES = [
   { id: 'dashboard', mod: 'dashboard', icon: LayoutDashboard, label: 'm_dashboard', C: Dashboard },
@@ -29,6 +33,9 @@ const ROUTES = [
   { id: 'marketing', mod: 'marketing', icon: Megaphone, label: 'm_marketing', C: Marketing },
   { id: 'purchasing', mod: 'purchasing', icon: ShoppingCart, label: 'm_purchasing', C: Purchasing },
   { id: 'inventory', mod: 'inventory', icon: Package, label: 'm_inventory', C: Inventory },
+  { id: 'maintenance', mod: 'maintenance', icon: Wrench, label: 'm_maintenance', C: Maintenance },
+  { id: 'engineering', mod: 'engineering', icon: FolderKanban, label: 'm_engineering', C: Projects },
+  { id: 'automation', mod: 'automation', icon: Cpu, label: 'm_automation', C: Automation },
   { id: 'hr', mod: 'hr', icon: UserCog, label: 'm_hr', C: HR },
   { id: 'org', mod: null, icon: Network, label: 'm_org', C: Org },
   { id: 'users', mod: 'users', icon: ShieldCheck, label: 'm_users', C: UsersPage },
@@ -96,12 +103,10 @@ function Soon() {
   const ctx = React.useContext(AppCtx);
   const L = ctx.lang;
   const items: [string, string, string, number][] = [
-    ['Engenharia e projetos (cronogramas, horas por projeto)', 'Ingeniería y proyectos (cronogramas, horas por proyecto)', 'Engineering and projects (schedules, project hours)', 3],
-    ['Manutenção industrial: ativos, preventivas, ordens de trabalho, MTBF, MTTR, OEE e QR Code', 'Mantenimiento industrial: activos, preventivos, órdenes de trabajo, MTBF, MTTR, OEE y QR', 'Industrial maintenance: assets, preventive plans, work orders, MTBF, MTTR, OEE, QR', 3],
-    ['Automação: CLPs, IHMs, inversores e backups de programas', 'Automatización: PLC, HMI, variadores y copias de programas', 'Automation: PLCs, HMIs, drives and program backups', 3],
-    ['Portal do cliente', 'Portal del cliente', 'Client portal', 3],
-    ['DK AI: assistente sobre os dados da empresa', 'DK AI: asistente sobre los datos de la empresa', 'DK AI: assistant over company data', 4],
-    ['Relatórios em PDF, automações configuráveis, integrações (Gmail, Calendar, WhatsApp)', 'Informes PDF, automatizaciones configurables, integraciones (Gmail, Calendar, WhatsApp)', 'PDF reports, configurable automations, integrations', 4],
+    ['DK AI: assistente que responde com os dados da empresa que o usuário pode ver', 'DK AI: asistente que responde con los datos de la empresa que el usuario puede ver', 'DK AI: assistant over the company data the user may see', 4],
+    ['Relatórios em PDF agendados e automações configuráveis', 'Informes PDF programados y automatizaciones configurables', 'Scheduled PDF reports and configurable automations', 4],
+    ['Integrações: Gmail, Google Calendar, WhatsApp Business', 'Integraciones: Gmail, Google Calendar, WhatsApp Business', 'Integrations: Gmail, Google Calendar, WhatsApp Business', 4],
+    ['App móvel, filiais, várias moedas e venda como SaaS', 'App móvil, sucursales, varias monedas y venta como SaaS', 'Mobile app, branches, multi-currency, SaaS', 5],
   ];
   const i = L === 'pt' ? 0 : L === 'es' ? 1 : 2;
   return (
@@ -118,7 +123,7 @@ export default function App() {
   const [session, setSession] = useState<any>(undefined);
   const [recovery, setRecovery] = useState(false);
   const [boot, setBoot] = useState<any>(null);
-  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [], items: [], accounts: [], campaigns: [], opps: [] });
+  const [refs, setRefs] = useState<any>({ depts: [], members: [], clients: [], suppliers: [], items: [], accounts: [], campaigns: [], opps: [], equipment: [], projects: [] });
   const [route, setRoute] = useState<string>(() => location.hash.replace('#/', '') || 'dashboard');
   const [nav, setNav] = useState(false);
   const { toast, view: toasts } = useToastState();
@@ -135,7 +140,7 @@ export default function App() {
 
   const reloadRefs = useCallback(async (cid?: string) => {
     const id = cid || boot?.company?.id; if (!id) return;
-    const [d, m, c, s, it, ac, cp, op] = await Promise.all([
+    const [d, m, c, s, it, ac, cp, op, eq, pj] = await Promise.all([
       sb.from('erp_departments').select('*').eq('company_id', id).order('code'),
       sb.from('erp_members').select('*').eq('company_id', id).order('full_name'),
       sb.from('erp_clients').select('id,name,is_demo').eq('company_id', id).order('name'),
@@ -144,8 +149,10 @@ export default function App() {
       sb.from('erp_fin_accounts').select('id,name,active,kind').eq('company_id', id).order('name'),
       sb.from('erp_campaigns').select('id,name').eq('company_id', id).order('created_at', { ascending: false }),
       sb.from('erp_opportunities').select('id,title,client_id,stage').eq('company_id', id).order('created_at', { ascending: false }).limit(500),
+      sb.from('erp_equipment').select('id,code,name,client_id,status,hours_per_day').eq('company_id', id).order('code'),
+      sb.from('erp_projects').select('id,code,name,client_id,status').eq('company_id', id).order('created_at', { ascending: false }).limit(500),
     ]);
-    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [], items: it.data || [], accounts: ac.data || [], campaigns: cp.data || [], opps: op.data || [] });
+    setRefs({ depts: d.data || [], members: m.data || [], clients: c.data || [], suppliers: s.data || [], items: it.data || [], accounts: ac.data || [], campaigns: cp.data || [], opps: op.data || [], equipment: eq.data || [], projects: pj.data || [] });
   }, [boot?.company?.id]);
 
   useEffect(() => {
@@ -155,12 +162,20 @@ export default function App() {
       await sb.rpc('erp_claim_membership');
       const { data: comps } = await sb.from('erp_companies').select('*').order('created_at').limit(1);
       const company = comps?.[0];
-      if (!company) { setBoot({ none: true }); return; }
+      if (!company) {
+        const { data: pm } = await sb.rpc('erp_portal_me');
+        if (pm && pm.length) { setBoot({ portal: pm[0] }); return; }
+        setBoot({ none: true }); return;
+      }
       const [{ data: me }, { data: p }] = await Promise.all([
         sb.from('erp_members').select('*').eq('company_id', company.id).eq('user_id', session.user.id).maybeSingle(),
         sb.rpc('erp_my_permissions', { p_company: company.id }),
       ]);
-      if (!me || me.status !== 'active') { setBoot({ none: true }); return; }
+      if (!me || me.status !== 'active') {
+        const { data: pm } = await sb.rpc('erp_portal_me');
+        if (pm && pm.length) { setBoot({ portal: { ...pm[0], company_name: company.name } }); return; }
+        setBoot({ none: true }); return;
+      }
       const perms: Perms = { owner: !!me.is_owner, set: new Set((p || []).map((x: any) => `${x.module}:${x.action}`)) };
       setBoot({ company, me, perms });
       await reloadRefs(company.id);
@@ -172,13 +187,15 @@ export default function App() {
   if (session === undefined) return <div className="splash">…</div>;
   if (!session || recovery) return <Login lang={lang} setLang={(l) => setLang(l)} recovery={recovery} />;
   if (!boot || boot.loading) return <div className="splash">{t('loading')}</div>;
+  if (boot.portal) return <Portal me={boot.portal} lang={lang} setLang={setLang} Lang={LangSwitch} />;
   if (boot.none) return (
     <div className="login-wrap"><div className="login card"><Logo /><h1>{t('no_access')}</h1><p>{t('no_access_txt')}</p><p className="strong">{session.user.email}</p>
       <button className="btn ghost block" onClick={() => sb.auth.signOut()}><LogOut size={16} aria-hidden="true" /> {t('logout')}</button><LangSwitch lang={lang} setLang={setLang} /></div></div>
   );
 
   const visible = ROUTES.filter((r) => !r.mod || can(boot.perms, r.mod, 'view'));
-  const cur = visible.find((r) => r.id === route) || visible[0];
+  const qrToken = route.startsWith('eq/') ? route.slice(3) : null;
+  const cur = visible.find((r) => r.id === route) || (qrToken ? { id: 'eq', icon: Wrench, label: 'equipment_one', C: () => <EquipmentByToken token={qrToken} /> } as any : visible[0]);
   const ctx = { lang, t, e, company: boot.company, me: boot.me, perms: boot.perms, userId: session.user.id, ...refs, reloadRefs: () => reloadRefs(), toast, go };
   const Page = cur.C;
 

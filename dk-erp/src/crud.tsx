@@ -6,14 +6,16 @@ import { enumOptions, deptName, fmtDate, fmtDateTime, fmtMoney } from './i18n';
 
 export type Field = {
   key: string; label: string;
-  type?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'datetime' | 'number' | 'money' | 'textarea' | 'select' | 'ref' | 'bool' | 'keywords';
-  group?: string; ref?: 'department' | 'member' | 'client' | 'supplier' | 'item' | 'account' | 'campaign' | 'opp';
+  type?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'datetime' | 'number' | 'money' | 'textarea' | 'select' | 'ref' | 'bool' | 'keywords' | 'lines';
+  group?: string; ref?: 'department' | 'member' | 'client' | 'supplier' | 'item' | 'account' | 'campaign' | 'opp' | 'equipment' | 'project';
   required?: boolean; list?: boolean; full?: boolean; hint?: string; def?: any; ro?: boolean; render?: (row: any) => React.ReactNode; num?: boolean;
 };
 
 export function useRefLabel() {
-  const { depts, members, clients, suppliers, items, accounts, campaigns, opps, lang } = useApp();
+  const { depts, members, clients, suppliers, items, accounts, campaigns, opps, equipment, projects, lang } = useApp();
   return (ref: string | undefined, id: any) => {
+    if (ref === 'equipment') { const x = equipment.find((y) => y.id === id); return x ? x.code + ' · ' + x.name : '—'; }
+    if (ref === 'project') { const x = projects.find((y) => y.id === id); return x ? x.code + ' · ' + x.name : '—'; }
     if (ref === 'item') { const i = items.find((x) => x.id === id); return i ? (i.sku ? i.sku + ' · ' : '') + i.name : '—'; }
     if (ref === 'account') return accounts.find((x) => x.id === id)?.name || '—';
     if (ref === 'campaign') return campaigns.find((x) => x.id === id)?.name || '—';
@@ -40,17 +42,19 @@ export function CellValue({ f, row }: { f: Field; row: any }) {
     case 'money': return <>{fmtMoney(lang, v, row.currency || 'EUR')}</>;
     case 'bool': return <>{v ? '✓' : '—'}</>;
     case 'keywords': return <span className="muted">{(v || []).join(', ')}</span>;
+    case 'lines': return <span className="muted">{(v || []).length}</span>;
     case 'url': return v ? <a href={/^https?:/.test(v) ? v : '#'} target="_blank" rel="noopener">{v}</a> : <>—</>;
     default: return <>{v ?? '—'}</>;
   }
 }
 
 export function FieldInput({ f, value, onChange }: { f: Field; value: any; onChange: (v: any) => void }) {
-  const { lang, depts, members, clients, suppliers, items, accounts, campaigns, opps } = useApp();
+  const { lang, depts, members, clients, suppliers, items, accounts, campaigns, opps, equipment, projects } = useApp();
   const id = 'f_' + f.key;
   let input: React.ReactNode;
   const common = { id, required: f.required };
   switch (f.type) {
+    case 'lines': input = <textarea {...common} rows={5} value={Array.isArray(value) ? value.join('\n') : value ?? ''} onChange={(ev) => onChange(ev.target.value)} />; break;
     case 'textarea': input = <textarea {...common} rows={4} value={value ?? ''} onChange={(ev) => onChange(ev.target.value)} />; break;
     case 'select': input = <select {...common} value={value ?? ''} onChange={(ev) => onChange(ev.target.value || null)}>{!f.required && <option value="">—</option>}{enumOptions(lang, f.group!).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>; break;
     case 'ref': {
@@ -61,6 +65,8 @@ export function FieldInput({ f, value, onChange }: { f: Field; value: any; onCha
         : f.ref === 'account' ? accounts.filter((x) => x.active !== false).map((x) => ({ value: x.id, label: x.name }))
         : f.ref === 'campaign' ? campaigns.map((x) => ({ value: x.id, label: x.name }))
         : f.ref === 'opp' ? opps.map((x) => ({ value: x.id, label: x.title }))
+        : f.ref === 'equipment' ? equipment.filter((x) => x.status !== 'retired').map((x) => ({ value: x.id, label: x.code + ' · ' + x.name }))
+        : f.ref === 'project' ? projects.map((x) => ({ value: x.id, label: x.code + ' · ' + x.name }))
         : suppliers.map((c) => ({ value: c.id, label: c.name }));
       input = <select {...common} value={value ?? ''} onChange={(ev) => onChange(ev.target.value || null)}><option value="">—</option>{opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>; break;
     }
@@ -71,7 +77,7 @@ export function FieldInput({ f, value, onChange }: { f: Field; value: any; onCha
     default: input = <input {...common} type={f.type || 'text'} value={value ?? ''} onChange={(ev) => onChange(ev.target.value)} />;
   }
   return (
-    <div className={'field' + (f.full || f.type === 'textarea' ? ' full' : '')}>
+    <div className={'field' + (f.full || f.type === 'textarea' || f.type === 'lines' ? ' full' : '')}>
       {f.type !== 'bool' && <label htmlFor={id}>{f.label}{f.required && <span className="req"> *</span>}</label>}
       {input}
       {f.hint && <div className="hint">{f.hint}</div>}
@@ -100,6 +106,7 @@ export function cleanPayload(fields: Field[], v: any) {
   fields.filter((f) => !f.ro).forEach((f) => {
     let x = v[f.key];
     if (f.type === 'keywords' && typeof x === 'string') x = x.split(',').map((s: string) => s.trim().toLowerCase()).filter(Boolean);
+    if (f.type === 'lines') x = (Array.isArray(x) ? x : String(x ?? '').split('\n')).map((s: string) => s.trim()).filter(Boolean);
     if (x === '') x = null;
     out[f.key] = x;
   });
