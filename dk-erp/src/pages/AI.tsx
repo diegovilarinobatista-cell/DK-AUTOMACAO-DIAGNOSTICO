@@ -6,7 +6,7 @@ import { useApp, Empty } from '../ui';
 /** Markdown mínimo e seguro: negrito, listas e parágrafos (todo HTML é escapado). */
 export function Md({ text }: { text: string }) {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
-  const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
   const out: string[] = []; let list: string[] = [];
   const flush = () => { if (list.length) { out.push('<ul>' + list.map((l) => '<li>' + inline(l) + '</li>').join('') + '</ul>'); list = []; } };
   for (const raw of text.split('\n')) {
@@ -30,7 +30,7 @@ export default function AI() {
   const end = useRef<HTMLDivElement>(null);
   const load = async () => {
     const { data } = await sb.from('erp_ai_messages').select('id,role,content,created_at').eq('member_id', me.id).order('created_at', { ascending: false }).limit(40);
-    setMsgs((data || []).reverse());
+    setMsgs((data || []).sort((a: any, b: any) => (a.created_at === b.created_at ? (a.role === 'user' ? -1 : 1) : a.created_at < b.created_at ? -1 : 1)));
   };
   useEffect(() => { load(); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs, busy]);
