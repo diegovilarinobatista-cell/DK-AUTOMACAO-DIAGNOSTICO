@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laboratório Virtual · Automação Residencial Inteligente 4.0</title>
+<meta name="description" content="Simuladores interativos do curso: esquemas de ligação, dimensionamento de fonte, protocolos, luz circadiana, persiana solar, bomba, excedente solar, diagnóstico e precificação.">
+<meta property="og:title" content="Laboratório Virtual — Automação Residencial Inteligente 4.0">
+<meta property="og:description" content="Nove simuladores para entender na prática o que o curso ensina.">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161616'/%3E%3Ctext x='32' y='42' font-family='Arial Black,Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%23d9b45a'%3EDK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#151515;--card:#1f1f1f;--card2:#262626;--line:rgba(255,255,255,.1);--ink:#f3f1ec;--muted:#a8a59f;--gold:#d9b45a;--red:#f87171;--green:#5fbf7f;--blue:#6ba8e0}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(48px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px}
+.lang{display:flex;gap:4px;background:#1f1f1f;border:1px solid var(--line);border-radius:99px;padding:4px}
+.lang button{border:0;background:transparent;color:var(--muted);font:700 12.5px Montserrat,sans-serif;padding:7px 12px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--gold);color:#1a1405}
+header.hero{margin:26px 0 8px}
+.kicker{font-weight:800;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 42px/1.02 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 0}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{color:#ddd8cd;font-weight:600;margin:12px 0 0;max-width:62ch}
+/* menu */
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 8px}
+.menu button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink);cursor:pointer;font:600 14px Montserrat,sans-serif;transition:border-color .15s,transform .1s}
+.menu button:hover{border-color:rgba(217,180,90,.55)}
+.menu button[aria-current="true"]{border-color:var(--gold);background:#241f16}
+.menu b{display:block;font:400 19px/1.1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+.menu span{display:block;color:var(--muted);font-size:12.5px;font-weight:500;margin-top:3px}
+.mod{display:inline-block;font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:.08em;margin-bottom:5px}
+/* tool */
+.tool{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.tool.on{display:block}
+.tool h2{font:400 27px/1.05 Anton,sans-serif;text-transform:uppercase;margin:0 0 6px}
+.tool .why{color:var(--muted);font-size:14.5px;margin:0 0 16px;max-width:70ch}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1 1 280px;min-width:260px}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 5px}
+input[type=number],select,input[type=text]{width:100%;background:#141414;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 15px Montserrat,sans-serif}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{background:#141414;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:8px 13px;font:700 12.5px Montserrat,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.out{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.out .big{font:400 34px/1 Anton,sans-serif;color:var(--gold)}
+.out .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{border-left:3px solid var(--gold);background:#241f16;border-radius:0 10px 10px 0;padding:10px 13px;margin-top:12px;font-size:14px}
+.note.warn{border-left-color:var(--red);background:#2a1c1c}
+.note.ok{border-left-color:var(--green);background:#1b2620}
+svg{max-width:100%;height:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}
+th{background:#141414;color:var(--gold);text-align:left;padding:7px 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+td{border-bottom:1px solid var(--line);padding:7px 9px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800}
+.pill.g{background:#1b2620;color:var(--green)}.pill.r{background:#2a1c1c;color:var(--red)}.pill.y{background:#2a2518;color:var(--gold)}
+.room{height:150px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;transition:background .4s,box-shadow .4s;position:relative;overflow:hidden}
+.room .furn{width:72%;height:34px;background:rgba(0,0,0,.42);border-radius:8px 8px 0 0;margin-bottom:14px}
+.room .lamp{position:absolute;top:0;left:50%;transform:translateX(-50%);width:54px;height:16px;border-radius:0 0 26px 26px;transition:background .4s,box-shadow .4s}
+canvas{width:100%;height:auto;background:#141414;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.q{margin-top:14px}
+.q p{font-weight:700;margin:0 0 8px}
+.steps{counter-reset:s;margin-top:12px}
+.step{background:#141414;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.step.active{border-color:var(--gold)}
+.step.done{opacity:.55}
+.step b{display:block;font-size:14.5px}
+.step small{color:var(--muted);display:block;margin-top:3px}
+footer{margin-top:28px;text-align:center;font-size:12px;color:#7d7a74}
+footer a{color:var(--muted)}
+.cta{margin-top:26px;text-align:center;background:var(--card);border:1px solid rgba(217,180,90,.45);border-radius:18px;padding:22px 16px}
+.cta h3{font:400 26px/1.1 Anton,sans-serif;text-transform:uppercase;margin:0 0 8px}
+.cta a{display:inline-block;margin-top:12px;background:var(--gold);color:#1a1405;text-decoration:none;font-weight:800;border-radius:12px;padding:13px 24px}
+@media (max-width:760px){.menu{grid-template-columns:1fr 1fr}h1{font-size:34px}}
+@media (max-width:480px){.menu{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<div class="top"><a class="back" href="/curso-residencial/" data-back>‹ <span data-t="back">Voltar ao curso</span></a>
+<div class="lang" role="group" aria-label="Idioma"><button type="button" data-set="pt" aria-pressed="true">PT</button><button type="button" data-set="es" aria-pressed="false">ES</button></div></div>
+
+<header class="hero">
+  <div class="kicker" data-t="kicker">Laboratório virtual · DK Automação Industrial</div>
+  <h1 data-t="h1">Entenda <em>mexendo</em></h1>
+  <p class="lead" data-t="lead">Nove simuladores dos conceitos que são difíceis de entender lendo. Mexa nos controles e veja o que muda — é o mesmo raciocínio que você vai usar na casa do cliente.</p>
+</header>
+
+<nav class="menu" id="menu"></nav>
+
+<!-- 1 ESQUEMAS -->
+<section class="tool" id="t1">
+  <h2 data-t="t1h">Esquemas de ligação</h2>
+  <p class="why" data-t="t1w">O mesmo ponto de luz tem quatro formas de ser automatizado. Qual delas serve depende de uma coisa só: o que existe dentro da caixa.</p>
+  <div class="seg" id="t1seg"></div>
+  <div id="t1svg" style="margin-top:16px"></div>
+  <div class="note" id="t1note"></div>
+</section>
+
+<!-- 2 FONTE -->
+<section class="tool" id="t2">
+  <h2 data-t="t2h">Corrente e dimensionamento</h2>
+  <p class="why" data-t="t2w">A avaria mais traiçoeira da automação: funciona na entrega e começa a travar três semanas depois. Quase sempre é a fonte.</p>
+  <div class="row">
+    <div class="col">
+      <label class="f" data-t="t2pot">Potência da carga (W)</label>
+      <input type="number" id="t2p" value="180" min="1" max="10000">
+      <label class="f" data-t="t2ten">Tensão da rede</label>
+      <div class="seg" id="t2v"></div>
+      <label class="f" data-t="t2tipo">Tipo de carga</label>
+      <div class="seg" id="t2t"></div>
+    </div>
+    <div class="col">
+      <div class="out"><div class="lbl" data-t="t2cor">Corrente</div><div class="big" id="t2out">—</div>
+      <div id="t2rel" style="margin-top:10px;font-size:14px"></div></div>
+    </div>
+  </div>
+  <h3 style="font:400 20px Anton,sans-serif;text-transform:uppercase;margin:22px 0 0" data-t="t2quadro">Quadro de automação</h3>
+  <div class="grid2" style="margin-top:8px">
+    <div><label class="f" data-t="t2pi">Raspberry Pi / mini PC</label><input type="number" id="t2a" value="1" min="0" max="5"></div>
+    <div><label class="f" data-t="t2esp">ESP32</label><input type="number" id="t2b" value="4" min="0" max="40"></div>
+    <div><label class="f" data-t="t2rele">Relés 12 V</label><input type="number" id="t2c" value="8" min="0" max="60"></div>
+    <div><label class="f" data-t="t2rot">Roteador / switch</label><input type="number" id="t2d" value="1" min="0" max="5"></div>
+  </div>
+  <div class="out"><div class="lbl" data-t="t2fonte">Fonte recomendada</div><div class="big" id="t2f">—</div><div id="t2fd" style="color:var(--muted);font-size:14px;margin-top:6px"></div></div>
+  <div class="note" data-t="t2note"></div>
+</section>
+
+<!-- 3 PROTOCOLO -->
+<section class="tool" id="t3">
+  <h2 data-t="t3h">Qual protocolo usar</h2>
+  <p class="why" data-t="t3w">Antes de escolher marca ou preço, responda quatro perguntas. É a mesma sequência da visita técnica.</p>
+  <div id="t3q"></div>
+  <div class="out" id="t3out" style="display:none"></div>
+</section>
+
+<!-- 4 CIRCADIANO -->
+<section class="tool" id="t4">
+  <h2 data-t="t4h">Luz circadiana</h2>
+  <p class="why" data-t="t4w">Arraste a hora. A cor e o brilho mudam como a automação faria sozinha — e é por isso que o cliente sente a diferença no mesmo dia.</p>
+  <div class="room" id="t4room"><div class="lamp" id="t4lamp"></div><div class="furn"></div></div>
+  <label class="f"><span data-t="t4hora">Hora do dia</span>: <span id="t4hl" style="color:var(--gold)">20:00</span></label>
+  <input type="range" id="t4r" min="0" max="1439" step="15" value="1200">
+  <div class="grid2" style="margin-top:12px">
+    <div class="out"><div class="lbl" data-t="t4temp">Temperatura de cor</div><div class="big" id="t4k">—</div></div>
+    <div class="out"><div class="lbl" data-t="t4bri">Brilho</div><div class="big" id="t4b">—</div></div>
+  </div>
+  <div class="note" id="t4note"></div>
+</section>
+
+<!-- 5 PERSIANA -->
+<section class="tool" id="t5">
+  <h2 data-t="t5h">Persiana por sol</h2>
+  <p class="why" data-t="t5w">A automação que mais economiza em climatização. Repare que ela só fecha quando as três condições batem ao mesmo tempo.</p>
+  <div class="row"><div class="col">
+    <label class="f"><span data-t="t5h2">Hora</span>: <span id="t5hl" style="color:var(--gold)">15:00</span></label>
+    <input type="range" id="t5h" min="300" max="1260" step="15" value="900">
+    <label class="f"><span data-t="t5t">Temperatura externa</span>: <span id="t5tl" style="color:var(--gold)">30 °C</span></label>
+    <input type="range" id="t5t" min="5" max="45" step="1" value="30">
+    <label class="f" data-t="t5f">Fachada</label>
+    <div class="seg" id="t5fa"></div>
+    <label class="f" data-t="t5v">Varanda ocupada</label>
+    <div class="seg" id="t5oc"></div>
+  </div><div class="col">
+    <div id="t5svg"></div>
+  </div></div>
+  <div class="out" id="t5out"></div>
+</section>
+
+<!-- 6 BOMBA -->
+<section class="tool" id="t6">
+  <h2 data-t="t6h">Caixa d'água e bomba</h2>
+  <p class="why" data-t="t6w">Cinco proteções. Tire qualquer uma e veja o que acontece com a bomba — é o projeto 7 do curso.</p>
+  <div class="row"><div class="col">
+    <div id="t6svg"></div>
+  </div><div class="col">
+    <label class="f" data-t="t6prot">Proteções ativas</label>
+    <div id="t6chk"></div>
+    <div class="seg" style="margin-top:14px"><button type="button" id="t6play"></button><button type="button" id="t6dry"></button></div>
+    <div class="out" id="t6out"></div>
+  </div></div>
+</section>
+
+<!-- 7 SOLAR -->
+<section class="tool" id="t7">
+  <h2 data-t="t7h">Excedente solar</h2>
+  <p class="why" data-t="t7w">Produzir às 13h e consumir às 21h é vender barato e comprar caro. Deslocar as cargas resolve sem bateria nenhuma.</p>
+  <canvas id="t7c" width="900" height="300"></canvas>
+  <label class="f" data-t="t7cargas">Cargas deslocadas para o horário solar</label>
+  <div id="t7chk"></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="out"><div class="lbl" data-t="t7auto">Autoconsumo</div><div class="big" id="t7a">—</div></div>
+    <div class="out"><div class="lbl" data-t="t7eco">Economia anual estimada</div><div class="big" id="t7e">—</div></div>
+  </div>
+  <div class="note" data-t="t7note"></div>
+</section>
+
+<!-- 8 DIAGNOSTICO -->
+<section class="tool" id="t8">
+  <h2 data-t="t8h">Diagnóstico em 6 camadas</h2>
+  <p class="why" data-t="t8w">Escolha o sintoma. O método sobe da camada elétrica para cima — nunca ao contrário, e é por isso que ele resolve em minutos.</p>
+  <label class="f" data-t="t8sint">Sintoma</label>
+  <select id="t8s"></select>
+  <div class="steps" id="t8steps"></div>
+</section>
+
+<!-- 9 PRECO -->
+<section class="tool" id="t9">
+  <h2 data-t="t9h">Quanto cobrar</h2>
+  <p class="why" data-t="t9w">A fórmula do módulo 13. Mexa nos números e veja a margem — e por que esquecer o deslocamento quebra iniciante.</p>
+  <div class="row"><div class="col">
+    <label class="f" data-t="t9mat">Material (€)</label><input type="number" id="t9m" value="450" min="0">
+    <label class="f" data-t="t9hi">Horas de instalação</label><input type="number" id="t9hi" value="8" min="0">
+    <label class="f" data-t="t9hp">Horas de programação</label><input type="number" id="t9hp" value="5" min="0">
+    <label class="f" data-t="t9km">Deslocamento (km, ida e volta)</label><input type="number" id="t9km" value="60" min="0">
+  </div><div class="col">
+    <table><tbody id="t9tb"></tbody></table>
+    <div class="out"><div class="lbl" data-t="t9pre">Preço sugerido</div><div class="big" id="t9p">—</div>
+    <div id="t9mg" style="margin-top:8px;font-size:14px"></div></div>
+  </div></div>
+  <div class="note" id="t9note"></div>
+</section>
+
+<div class="cta">
+  <h3 data-t="ctah">Isto é uma amostra</h3>
+  <p style="color:var(--muted);margin:0" data-t="ctap">Os nove simuladores saem dos 13 módulos e dos 15 projetos do curso completo.</p>
+  <a href="/curso-residencial/" data-t="ctab">Ver o curso</a>
+</div>
+
+<footer>© DK Automação Industrial · Madrid · <a href="/curso-residencial/" data-t="fback">Automação Residencial Inteligente 4.0</a></footer>
+</div>
+
+<script>
+/* ---------------- textos ---------------- */
+const T={pt:{
+back:"Voltar ao curso",kicker:"Laboratório virtual · DK Automação Industrial",h1:'Entenda <em>mexendo</em>',
+lead:"Nove simuladores dos conceitos que são difíceis de entender lendo. Mexa nos controles e veja o que muda — é o mesmo raciocínio que você vai usar na casa do cliente.",
+menu:[["Esquemas de ligação","As 4 formas de automatizar um ponto","Módulo 1 e 4"],
+["Corrente e fonte","Dimensionar sem travar depois","Módulo 1"],
+["Qual protocolo","Decidir em 4 perguntas","Módulo 2"],
+["Luz circadiana","A venda mais fácil do mercado","Módulo 4"],
+["Persiana por sol","Barrar o calor antes que entre","Módulo 5"],
+["Caixa d'água","As 5 proteções da bomba","Módulo 7"],
+["Excedente solar","De 30% para 70% sem bateria","Módulo 8"],
+["Diagnóstico","6 camadas, da elétrica para cima","Módulo 12"],
+["Quanto cobrar","A fórmula do preço","Módulo 13"]],
+t1h:"Esquemas de ligação",t1w:"O mesmo ponto de luz tem quatro formas de ser automatizado. Qual delas serve depende de uma coisa só: o que existe dentro da caixa.",
+t1seg:["Interruptor comum","Módulo atrás do interruptor","Sem neutro na caixa","Persiana (intertravada)"],
+t1notes:["Ponto de partida: a fase entra no interruptor, volta pela lâmpada e fecha no neutro. Nenhuma inteligência, nenhum problema.",
+"O módulo fica na caixa 4×2. L e N alimentam o módulo, SW lê o interruptor antigo, O aciona a lâmpada. <b>O interruptor de parede continua funcionando</b> — e isso não é detalhe, é a regra que salva o projeto.",
+"Casa antiga leva só a fase até o interruptor. Três saídas, nesta ordem: passar o neutro; usar módulo sem neutro (pode piscar com LED fraco); ou <b>pôr o módulo na luminária</b>, onde há fase e neutro, e usar o interruptor só como sinal.",
+"SOBE e DESCE nunca podem estar energizados juntos, ou o motor queima. O módulo faz o intertravamento em firmware, mas confirme o <b>modo persiana</b> antes de energizar e respeite 500 ms de tempo morto na inversão."],
+t2h:"Corrente e dimensionamento",t2w:"A avaria mais traiçoeira da automação: funciona na entrega e começa a travar três semanas depois. Quase sempre é a fonte.",
+t2pot:"Potência da carga (W)",t2ten:"Tensão da rede",t2tipo:"Tipo de carga",t2cor:"Corrente",t2quadro:"Quadro de automação",
+t2pi:"Raspberry Pi / mini PC",t2esp:"ESP32",t2rele:"Relés 12 V",t2rot:"Roteador / switch",t2fonte:"Fonte recomendada",
+t2tipos:["Resistiva / LED","Motor"],
+t2note:"Regra: some tudo e acrescente 30%. Fonte no limite funciona na bancada, funciona na entrega, e começa a reiniciar sozinha quando todas as automações passam a rodar juntas.",
+t2rele_ok:"Pode ir direto no relé do módulo.",t2rele_no:"Acima de 16 A: <b>use contator</b>. O módulo aciona a bobina, o contator aciona a carga.",
+t3h:"Qual protocolo usar",t3w:"Antes de escolher marca ou preço, responda quatro perguntas. É a mesma sequência da visita técnica.",
+t3qs:[["Há obra em andamento ou eletroduto vazio?","Sim, dá para passar cabo","Não, casa pronta"],
+["Quantos pontos no total?","Até 15","De 15 a 40","Mais de 40"],
+["Como são as paredes?","Alvenaria comum","Concreto armado, muita interferência"],
+["Tem ponto longe da casa (poço, portão, reservatório)?","Não","Sim, mais de 300 m"]],
+t3r:{knx:["KNX (com Shelly nos periféricos)","Há infraestrutura e volume para justificar barramento. 25 anos de vida, descentralizado, valoriza o imóvel. Use Shelly nos pontos agregados depois, onde o custo do KNX não se paga."],
+zig:["Zigbee + Wi-Fi","A melhor relação custo-benefício para casa pronta. Sensores a pilha duram anos, a malha se auto-repara. Planeje o canal Zigbee contra o Wi-Fi antes de emparelhar."],
+zw:["Z-Wave","Concreto armado e 2,4 GHz congestionado derrubam o Zigbee. O sub-GHz atravessa parede e não briga com o Wi-Fi. Custa mais e tem menos oferta, mas é o que fecha a malha."],
+wifi:["Wi-Fi (Shelly) + BLE","Poucos pontos e sem obra: instala num dia e o cliente leva embora na mudança. Acima de 25 dispositivos, preveja ponto de acesso só para IoT."],
+lora:["LoRaWAN + Wi-Fi local","Acima de 300 m nenhum protocolo de casa chega. LoRa alcança quilômetros com pilha durando anos. Use para o ponto distante e mantenha o resto no protocolo principal."]},
+t3again:"Responder de novo",
+t4h:"Luz circadiana",t4w:"Arraste a hora. A cor e o brilho mudam como a automação faria sozinha — e é por isso que o cliente sente a diferença no mesmo dia.",
+t4hora:"Hora do dia",t4temp:"Temperatura de cor",t4bri:"Brilho",
+t4notes:{night:"Madrugada: 2200 K a 15%. Quem levanta enxerga o caminho sem acordar de vez. Acender a 100% aqui é o erro que faz a família desligar a automação na primeira semana.",
+morning:"Manhã: 4000 K e brilho alto. Luz fria ativa, ajuda a acordar.",day:"Dia: 4000 K, neutra e produtiva. Normalmente a luz natural já dá conta.",
+evening:"Fim de tarde: 3000 K a 60%. O corpo começa a desacelerar.",late:"Noite: 2500 K a 35%. Luz quente favorece a melatonina — é aqui que o cliente diz que a casa ficou gostosa."},
+t5h:"Persiana por sol",t5w:"A automação que mais economiza em climatização. Repare que ela só fecha quando as três condições batem ao mesmo tempo.",
+t5h2:"Hora",t5t:"Temperatura externa",t5f:"Fachada",t5v:"Varanda ocupada",
+t5fachadas:["Leste","Sul","Oeste"],t5sn:["Não","Sim"],
+t5close:"Fecha a 30%",t5open:"Mantém aberta",
+t5why:{temp:"Temperatura externa abaixo de 26 °C — não há calor para barrar.",
+sun:"O sol não bate nesta fachada agora (azimute e elevação fora da faixa).",
+occ:"Varanda ocupada. Nunca feche automaticamente com alguém lá fora.",
+ok:"Calor + sol direto nesta fachada + varanda livre. Fecha a 30%: barra a radiação e mantém a claridade. Fechar a 0% deixa a casa escura e o cliente abre tudo na mão, anulando a automação."},
+t6h:"Caixa d'água e bomba",t6w:"Cinco proteções. Tire qualquer uma e veja o que acontece com a bomba — é o projeto 7 do curso.",
+t6prot:"Proteções ativas",
+t6prots:[["Nível mínimo na cisterna","Impede partida com cisterna vazia"],["Tempo máximo de bombeamento","45 min e desliga"],["Máximo de partidas por hora","4 partidas"],["Histerese 30% / 92%","Evita liga-desliga constante"],["Contator","Nunca comutar a bomba no relé"]],
+t6play:"Simular enchimento",t6dry:"Simular cisterna vazia",
+t6msg:{idle:"Bomba parada. Nível em <b>%N%</b>.",fill:"Bombeando. Nível em <b>%N%</b>.",full:"Cheio a 92%. Bomba desligada pela histerese.",
+dry_ok:"<span class='pill g'>PROTEGIDA</span> Cisterna vazia detectada. A partida foi bloqueada antes de a bomba girar.",
+dry_bad:"<span class='pill r'>BOMBA QUEIMADA</span> Sem proteção de nível mínimo, a bomba girou a seco. Em poucos minutos o rotor e a vedação se perdem. Uma bomba custa mais que o sistema inteiro.",
+cycle_bad:"<span class='pill r'>MOTOR DESTRUÍDO</span> Sem histerese a bomba liga e desliga dezenas de vezes por hora. O que mata o motor não é rodar, é partir.",
+relay_bad:"<span class='pill r'>CONTATO COLADO</span> Sem contator, a corrente de partida solda o contato do relé. A bomba não desliga mais — e isso alaga a casa.",
+time_bad:"<span class='pill y'>VAZAMENTO NÃO DETECTADO</span> Sem tempo máximo, uma tubulação rompida faz a bomba rodar indefinidamente sem ninguém perceber."},
+t7h:"Excedente solar",t7w:"Produzir às 13h e consumir às 21h é vender barato e comprar caro. Deslocar as cargas resolve sem bateria nenhuma.",
+t7cargas:"Cargas deslocadas para o horário solar",t7auto:"Autoconsumo",t7eco:"Economia anual estimada",
+t7loads:[["Termoacumulador / boiler","2000 W"],["Carro elétrico","3500 W"],["Bomba da piscina","750 W"],["Máquina de lavar","1200 W"],["Lava-louças","1000 W"]],
+t7note:"A simulação supõe que as cargas rodam durante toda a janela solar, então o valor real fica abaixo deste — serve para ver a <b>direção</b>, não para fechar orçamento. E os temporizadores são o segredo: só liga com excedente estável por 5 minutos. Sem isso, uma nuvem passando liga e desliga o boiler dezenas de vezes por hora e destrói o contator.",
+t7leg:["Produção solar","Consumo da casa","Excedente aproveitado"],
+t8h:"Diagnóstico em 6 camadas",t8w:"Escolha o sintoma. O método sobe da camada elétrica para cima — nunca ao contrário, e é por isso que ele resolve em minutos.",
+t8sint:"Sintoma",
+t8cases:[["O dispositivo some e volta sozinho",[["Elétrica","Meça a tensão da fonte <b>com tudo ligado</b>, não em repouso. Queda sob carga é a causa mais comum."],["Dispositivo","Veja o LED e o firmware. Um reset resolve?"],["Rede","Meça o RSSI no ponto. Pior que -75 dBm é sinal fraco demais."],["Protocolo","Canal Zigbee brigando com o Wi-Fi? Confira o mapeamento de canais."],["Lógica","Só depois disso o log faz sentido."],["Usuário","Confirme o que o cliente observou de fato."]]],
+["Tudo parou de uma vez",[["Elétrica","Disjuntor do quadro de automação e DR. Comece aqui, sempre."],["Dispositivo","O servidor está ligado? LED de atividade?"],["Rede","Ping no servidor. Roteador reiniciou?"],["Protocolo","Coordenador Zigbee caiu junto?"],["Lógica","Atualização automática quebrou algo?"],["Usuário","Alguém mexeu no quadro?"]]],
+["Funciona há 3 semanas e começou a travar",[["Elétrica","<b>Fonte subdimensionada.</b> É a primeira hipótese e acerta na maioria das vezes. Meça com tudo rodando."],["Dispositivo","Cartão microSD corrompendo? Troque por SSD."],["Rede","Vizinho novo no mesmo canal?"],["Protocolo","Malha mudou de rota?"],["Lógica","Automação nova somando carga?"],["Usuário","Mudou algum hábito de uso?"]]],
+["A luz pisca no brilho mínimo",[["Elétrica","Carga mínima do dimmer não atingida."],["Dispositivo","A lâmpada é dimerizável de verdade? Troque por uma compatível e teste."],["Rede","Não é rede. Pule."],["Protocolo","Não é protocolo. Pule."],["Lógica","Brilho mínimo configurado abaixo do que o driver suporta."],["Usuário","Explique que LED barato não regula."]]],
+["O relé não desliga",[["Elétrica","<b>Contato colado.</b> Meça continuidade sem comando. Se há continuidade, o contato soldou."],["Dispositivo","Troque o módulo e instale contator se a carga for pesada."],["Rede","Não é rede. Pule."],["Protocolo","Não é protocolo. Pule."],["Lógica","Confirme que o comando de desliga está sendo enviado."],["Usuário","—"]]],
+["Lento só quando estou fora de casa",[["Elétrica","Não é elétrica. Pule."],["Dispositivo","Não é o dispositivo. Pule."],["Rede","<b>É a internet, não o sistema.</b> Teste na rede local: se estiver rápido, o problema é o acesso remoto."],["Protocolo","VPN mal configurada ou upload da casa saturado."],["Lógica","—"],["Usuário","Explique a diferença entre local e remoto."]]]],
+t8layers:["Camada 1 — Elétrica","Camada 2 — Dispositivo","Camada 3 — Rede","Camada 4 — Protocolo","Camada 5 — Lógica","Camada 6 — Usuário"],
+t8hint:"80% das falhas param nas camadas 1 e 3. Quem começa pelo YAML perde horas.",
+t9h:"Quanto cobrar",t9w:"A fórmula do módulo 13. Mexa nos números e veja a margem — e por que esquecer o deslocamento quebra iniciante.",
+t9mat:"Material (€)",t9hi:"Horas de instalação",t9hp:"Horas de programação",t9km:"Deslocamento (km, ida e volta)",
+t9rows:["Material × 1,35","Instalação (50 €/h)","Programação (75 €/h)","Projeto (18%)","Deslocamento (0,45 €/km)","Imprevisto (10%)"],
+t9pre:"Preço sugerido",t9mgt:"Margem sobre o material: <b>%M%</b> · Lucro bruto: <b>%L%</b>",
+t9note:"Cobre a visita técnica (60–90 €) e abata do contrato se fechar. Filtra curioso e aumenta a taxa de fechamento, porque quem paga a visita tem intenção real.",
+ctah:"Isto é uma amostra",ctap:"Os nove simuladores saem dos 13 módulos e dos 15 projetos do curso completo.",ctab:"Ver o curso",
+fback:"Automação Residencial Inteligente 4.0"
+},es:{
+back:"Volver al curso",kicker:"Laboratorio virtual · DK Automação Industrial",h1:'Entiende <em>tocando</em>',
+lead:"Nueve simuladores de los conceptos que cuestan de entender leyendo. Mueve los controles y mira qué cambia — es el mismo razonamiento que usarás en casa del cliente.",
+menu:[["Esquemas de conexión","Las 4 formas de automatizar un punto","Módulo 1 y 4"],
+["Corriente y fuente","Dimensionar sin fallos después","Módulo 1"],
+["Qué protocolo","Decidir en 4 preguntas","Módulo 2"],
+["Luz circadiana","La venta más fácil del mercado","Módulo 4"],
+["Persiana por sol","Cortar el calor antes de que entre","Módulo 5"],
+["Depósito de agua","Las 5 protecciones de la bomba","Módulo 7"],
+["Excedente solar","Del 30% al 70% sin batería","Módulo 8"],
+["Diagnóstico","6 capas, de la eléctrica hacia arriba","Módulo 12"],
+["Cuánto cobrar","La fórmula del precio","Módulo 13"]],
+t1h:"Esquemas de conexión",t1w:"El mismo punto de luz tiene cuatro formas de automatizarse. Cuál sirve depende de una sola cosa: qué hay dentro de la caja.",
+t1seg:["Interruptor normal","Módulo tras el interruptor","Sin neutro en la caja","Persiana (enclavada)"],
+t1notes:["Punto de partida: la fase entra al interruptor, vuelve por la lámpara y cierra en el neutro. Ninguna inteligencia, ningún problema.",
+"El módulo va en la caja universal. L y N alimentan el módulo, SW lee el interruptor antiguo, O acciona la lámpara. <b>El interruptor de pared sigue funcionando</b> — y eso no es un detalle, es la regla que salva el proyecto.",
+"Una vivienda antigua lleva solo la fase al interruptor. Tres salidas, en este orden: pasar el neutro; usar módulo sin neutro (puede parpadear con LED de poca potencia); o <b>poner el módulo en la luminaria</b>, donde sí hay fase y neutro, y usar el interruptor solo como señal.",
+"SUBE y BAJA nunca pueden estar alimentados a la vez, o el motor se quema. El módulo hace el enclavamiento por firmware, pero confirma el <b>modo persiana</b> antes de dar tensión y respeta 500 ms de tiempo muerto en la inversión."],
+t2h:"Corriente y dimensionado",t2w:"La avería más traicionera de la automatización: funciona el día de la entrega y empieza a bloquearse tres semanas después. Casi siempre es la fuente.",
+t2pot:"Potencia de la carga (W)",t2ten:"Tensión de red",t2tipo:"Tipo de carga",t2cor:"Corriente",t2quadro:"Cuadro de automatización",
+t2pi:"Raspberry Pi / mini PC",t2esp:"ESP32",t2rele:"Relés 12 V",t2rot:"Router / switch",t2fonte:"Fuente recomendada",
+t2tipos:["Resistiva / LED","Motor"],
+t2note:"Regla: suma todo y añade un 30%. Una fuente al límite funciona en el banco, funciona en la entrega, y empieza a reiniciarse sola cuando todas las automatizaciones corren juntas.",
+t2rele_ok:"Puede ir directo al relé del módulo.",t2rele_no:"Por encima de 16 A: <b>usa contactor</b>. El módulo excita la bobina, el contactor acciona la carga.",
+t3h:"Qué protocolo usar",t3w:"Antes de elegir marca o precio, responde cuatro preguntas. Es la misma secuencia de la visita técnica.",
+t3qs:[["¿Hay obra en marcha o tubo vacío?","Sí, se puede pasar cable","No, vivienda terminada"],
+["¿Cuántos puntos en total?","Hasta 15","De 15 a 40","Más de 40"],
+["¿Cómo son las paredes?","Ladrillo normal","Hormigón armado, mucha interferencia"],
+["¿Hay un punto lejos de la casa (pozo, puerta, depósito)?","No","Sí, a más de 300 m"]],
+t3r:{knx:["KNX (con Shelly en periféricos)","Hay infraestructura y volumen para justificar el bus. 25 años de vida, descentralizado, revaloriza el inmueble. Usa Shelly en los puntos añadidos después, donde el KNX no se paga."],
+zig:["Zigbee + Wi-Fi","La mejor relación calidad-precio para vivienda terminada. Los sensores a pila duran años, la malla se autorrepara. Planifica el canal Zigbee frente al Wi-Fi antes de emparejar."],
+zw:["Z-Wave","El hormigón armado y el 2,4 GHz congestionado tumban al Zigbee. El sub-GHz atraviesa pared y no pelea con el Wi-Fi. Cuesta más y hay menos oferta, pero es lo que cierra la malla."],
+wifi:["Wi-Fi (Shelly) + BLE","Pocos puntos y sin obra: se instala en un día y el cliente se lo lleva en la mudanza. Por encima de 25 dispositivos, prevé un punto de acceso solo para IoT."],
+lora:["LoRaWAN + Wi-Fi local","Por encima de 300 m ningún protocolo doméstico llega. LoRa alcanza kilómetros con pilas que duran años. Úsalo para el punto lejano y mantén el resto en el protocolo principal."]},
+t3again:"Responder otra vez",
+t4h:"Luz circadiana",t4w:"Arrastra la hora. El color y el brillo cambian como lo haría la automatización sola — y por eso el cliente nota la diferencia el mismo día.",
+t4hora:"Hora del día",t4temp:"Temperatura de color",t4bri:"Brillo",
+t4notes:{night:"Madrugada: 2200 K al 15%. Quien se levanta ve el camino sin despertarse del todo. Encender al 100% aquí es el error que hace que la familia desactive la automatización la primera semana.",
+morning:"Mañana: 4000 K y brillo alto. La luz fría activa y ayuda a despertar.",day:"Día: 4000 K, neutra y productiva. Normalmente la luz natural ya basta.",
+evening:"Atardecer: 3000 K al 60%. El cuerpo empieza a bajar el ritmo.",late:"Noche: 2500 K al 35%. La luz cálida favorece la melatonina — aquí es donde el cliente dice que la casa está a gusto."},
+t5h:"Persiana por sol",t5w:"La automatización que más ahorra en climatización. Fíjate en que solo cierra cuando las tres condiciones coinciden.",
+t5h2:"Hora",t5t:"Temperatura exterior",t5f:"Fachada",t5v:"Terraza ocupada",
+t5fachadas:["Este","Sur","Oeste"],t5sn:["No","Sí"],
+t5close:"Cierra al 30%",t5open:"La mantiene abierta",
+t5why:{temp:"Temperatura exterior por debajo de 26 °C — no hay calor que cortar.",
+sun:"El sol no da en esta fachada ahora (azimut y elevación fuera de rango).",
+occ:"Terraza ocupada. Nunca cierres automáticamente con alguien fuera.",
+ok:"Calor + sol directo en esta fachada + terraza libre. Cierra al 30%: corta la radiación y mantiene la claridad. Cerrar al 0% deja la casa a oscuras y el cliente lo abre todo a mano, anulando la automatización."},
+t6h:"Depósito y bomba",t6w:"Cinco protecciones. Quita cualquiera y mira qué le pasa a la bomba — es el proyecto 7 del curso.",
+t6prot:"Protecciones activas",
+t6prots:[["Nivel mínimo en el aljibe","Impide arrancar con el aljibe vacío"],["Tiempo máximo de bombeo","45 min y para"],["Máximo de arranques por hora","4 arranques"],["Histéresis 30% / 92%","Evita el ciclado constante"],["Contactor","Nunca conmutar la bomba con el relé"]],
+t6play:"Simular llenado",t6dry:"Simular aljibe vacío",
+t6msg:{idle:"Bomba parada. Nivel al <b>%N%</b>.",fill:"Bombeando. Nivel al <b>%N%</b>.",full:"Lleno al 92%. Bomba parada por histéresis.",
+dry_ok:"<span class='pill g'>PROTEGIDA</span> Aljibe vacío detectado. El arranque se bloqueó antes de que la bomba girara.",
+dry_bad:"<span class='pill r'>BOMBA QUEMADA</span> Sin protección de nivel mínimo, la bomba giró en seco. En pocos minutos se pierden el rodete y el cierre. Una bomba cuesta más que el sistema entero.",
+cycle_bad:"<span class='pill r'>MOTOR DESTRUIDO</span> Sin histéresis la bomba arranca y para decenas de veces por hora. Lo que mata al motor no es girar, es arrancar.",
+relay_bad:"<span class='pill r'>CONTACTO PEGADO</span> Sin contactor, la corriente de arranque suelda el contacto del relé. La bomba ya no para — y eso inunda la casa.",
+time_bad:"<span class='pill y'>FUGA NO DETECTADA</span> Sin tiempo máximo, una tubería rota hace que la bomba gire indefinidamente sin que nadie se entere."},
+t7h:"Excedente solar",t7w:"Producir a las 13h y consumir a las 21h es vender barato y comprar caro. Desplazar las cargas lo resuelve sin batería alguna.",
+t7cargas:"Cargas desplazadas al horario solar",t7auto:"Autoconsumo",t7eco:"Ahorro anual estimado",
+t7loads:[["Termo eléctrico","2000 W"],["Coche eléctrico","3500 W"],["Bomba de la piscina","750 W"],["Lavadora","1200 W"],["Lavavajillas","1000 W"]],
+t7note:"La simulación supone que las cargas funcionan durante toda la ventana solar, así que el valor real queda por debajo de este — sirve para ver la <b>dirección</b>, no para cerrar un presupuesto. Y los temporizadores son el secreto: solo arranca con excedente estable durante 5 minutos. Sin eso, una nube que pasa enciende y apaga el termo decenas de veces por hora y destruye el contactor.",
+t7leg:["Producción solar","Consumo de la casa","Excedente aprovechado"],
+t8h:"Diagnóstico en 6 capas",t8w:"Elige el síntoma. El método sube de la capa eléctrica hacia arriba — nunca al revés, y por eso resuelve en minutos.",
+t8sint:"Síntoma",
+t8cases:[["El dispositivo desaparece y vuelve solo",[["Eléctrica","Mide la tensión de la fuente <b>con todo encendido</b>, no en reposo. La caída en carga es la causa más común."],["Dispositivo","Mira el LED y el firmware. ¿Un reset lo arregla?"],["Red","Mide el RSSI en el punto. Peor que -75 dBm es señal demasiado débil."],["Protocolo","¿Canal Zigbee peleando con el Wi-Fi? Revisa el mapa de canales."],["Lógica","Solo después de esto el log tiene sentido."],["Usuario","Confirma qué observó realmente el cliente."]]],
+["Todo ha dejado de funcionar a la vez",[["Eléctrica","Magnetotérmico del cuadro de automatización y diferencial. Empieza aquí, siempre."],["Dispositivo","¿El servidor está encendido? ¿LED de actividad?"],["Red","Ping al servidor. ¿El router se reinició?"],["Protocolo","¿Se cayó también el coordinador Zigbee?"],["Lógica","¿Una actualización automática rompió algo?"],["Usuario","¿Alguien tocó el cuadro?"]]],
+["Lleva 3 semanas bien y empezó a fallar",[["Eléctrica","<b>Fuente infradimensionada.</b> Es la primera hipótesis y acierta la mayoría de las veces. Mide con todo funcionando."],["Dispositivo","¿Tarjeta microSD corrompiéndose? Cámbiala por SSD."],["Red","¿Vecino nuevo en el mismo canal?"],["Protocolo","¿La malla cambió de ruta?"],["Lógica","¿Una automatización nueva sumando carga?"],["Usuario","¿Ha cambiado algún hábito de uso?"]]],
+["La luz parpadea al brillo mínimo",[["Eléctrica","No se alcanza la carga mínima del regulador."],["Dispositivo","¿La bombilla es regulable de verdad? Cámbiala por una compatible y prueba."],["Red","No es la red. Salta."],["Protocolo","No es el protocolo. Salta."],["Lógica","Brillo mínimo configurado por debajo de lo que soporta el driver."],["Usuario","Explica que un LED barato no regula."]]],
+["El relé no desconecta",[["Eléctrica","<b>Contacto pegado.</b> Mide continuidad sin orden. Si hay continuidad, el contacto se soldó."],["Dispositivo","Cambia el módulo e instala contactor si la carga es pesada."],["Red","No es la red. Salta."],["Protocolo","No es el protocolo. Salta."],["Lógica","Confirma que la orden de apagado se está enviando."],["Usuario","—"]]],
+["Lento solo cuando estoy fuera de casa",[["Eléctrica","No es eléctrica. Salta."],["Dispositivo","No es el dispositivo. Salta."],["Red","<b>Es internet, no el sistema.</b> Prueba en la red local: si va rápido, el problema es el acceso remoto."],["Protocolo","VPN mal configurada o subida de la casa saturada."],["Lógica","—"],["Usuario","Explica la diferencia entre local y remoto."]]]],
+t8layers:["Capa 1 — Eléctrica","Capa 2 — Dispositivo","Capa 3 — Red","Capa 4 — Protocolo","Capa 5 — Lógica","Capa 6 — Usuario"],
+t8hint:"El 80% de las averías se quedan en las capas 1 y 3. Quien empieza por el YAML pierde horas.",
+t9h:"Cuánto cobrar",t9w:"La fórmula del módulo 13. Mueve los números y mira el margen — y por qué olvidar el desplazamiento arruina a los que empiezan.",
+t9mat:"Material (€)",t9hi:"Horas de instalación",t9hp:"Horas de programación",t9km:"Desplazamiento (km, ida y vuelta)",
+t9rows:["Material × 1,35","Instalación (50 €/h)","Programación (75 €/h)","Proyecto (18%)","Desplazamiento (0,45 €/km)","Imprevisto (10%)"],
+t9pre:"Precio sugerido",t9mgt:"Margen sobre el material: <b>%M%</b> · Beneficio bruto: <b>%L%</b>",
+t9note:"Cobra la visita técnica (60–90 €) y descuéntala del contrato si se cierra. Filtra curiosos y sube la tasa de cierre, porque quien paga la visita tiene intención real.",
+ctah:"Esto es una muestra",ctap:"Los nueve simuladores salen de los 13 módulos y los 15 proyectos del curso completo.",ctab:"Ver el curso",
+fback:"Automatización Residencial Inteligente 4.0"
+}};
+
+let L="pt", t=T.pt, cur=0;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(n,d=2)=>n.toLocaleString(L==="pt"?"pt-BR":"es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=n=>fmt(Math.round(n),0)+" €";
+
+/* ---------- 1. esquemas ---------- */
+function svgWire(mode){
+  const W="#d9b45a",N="#6ba8e0",R="#f87171",G="#8b8b8b";
+  const base=(inner)=>`<svg viewBox="0 0 560 230" role="img">
+    <rect x="0" y="0" width="560" height="230" fill="#141414" rx="12"/>${inner}</svg>`;
+  const txt=(x,y,s,c="#a8a59f",sz=12)=>`<text x="${x}" y="${y}" fill="${c}" font-family="Montserrat,sans-serif" font-size="${sz}" font-weight="600">${s}</text>`;
+  const lamp=(x,y,on=true)=>`<circle cx="${x}" cy="${y}" r="17" fill="${on?"#d9b45a":"#333"}" opacity="${on?.95:1}"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#555"/>`;
+  if(mode===0) return base(`
+    ${txt(14,26,"FASE","#f87171")}${txt(14,196,"NEUTRO","#6ba8e0")}
+    <path d="M60 32 H200" stroke="${R}" stroke-width="3" fill="none"/>
+    <rect x="200" y="14" width="70" height="36" rx="6" fill="#262626" stroke="#555"/>${txt(206,37,"INTERR.","#f3f1ec",11)}
+    <path d="M270 32 H420 V95" stroke="${R}" stroke-width="3" fill="none"/>
+    ${lamp(420,115)}
+    <path d="M420 135 V190 H60" stroke="${N}" stroke-width="3" fill="none"/>`);
+  if(mode===1) return base(`
+    ${txt(14,26,"FASE","#f87171")}${txt(14,206,"NEUTRO","#6ba8e0")}
+    <path d="M60 32 H180" stroke="${R}" stroke-width="3" fill="none"/>
+    <rect x="180" y="58" width="130" height="92" rx="10" fill="#241f16" stroke="${W}" stroke-width="2"/>
+    ${txt(196,88,"MÓDULO","#d9b45a",13)}${txt(196,106,"L  N  SW  O","#f3f1ec",12)}
+    <path d="M180 32 V58" stroke="${R}" stroke-width="3" fill="none"/>
+    <path d="M60 200 H230 V150" stroke="${N}" stroke-width="3" fill="none"/>
+    <rect x="330" y="14" width="76" height="34" rx="6" fill="#262626" stroke="#555"/>${txt(336,36,"INTERR.","#f3f1ec",11)}
+    <path d="M330 31 H300 V96 H310" stroke="${G}" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+    ${txt(300,70,"SW","#8b8b8b",11)}
+    <path d="M310 128 H460 V100" stroke="${W}" stroke-width="3" fill="none"/>
+    ${lamp(460,118)}
+    <path d="M460 136 V200 H230" stroke="${N}" stroke-width="3" fill="none"/>`);
+  if(mode===2) return base(`
+    ${txt(14,26,"FASE","#f87171")}
+    <path d="M60 32 H250" stroke="${R}" stroke-width="3" fill="none"/>
+    <rect x="250" y="14" width="76" height="34" rx="6" fill="#262626" stroke="#555"/>${txt(256,36,"INTERR.","#f3f1ec",11)}
+    ${txt(150,60,"✕ sem neutro na caixa","#f87171",12)}
+    <path d="M326 31 H420 V72" stroke="${R}" stroke-width="3" fill="none"/>
+    <rect x="352" y="72" width="136" height="76" rx="10" fill="#241f16" stroke="${W}" stroke-width="2"/>
+    ${txt(366,100,"MÓDULO NA","#d9b45a",12)}${txt(366,118,"LUMINÁRIA","#d9b45a",12)}
+    ${lamp(420,176)}
+    <path d="M420 148 V158" stroke="${W}" stroke-width="3"/>
+    ${txt(14,206,"NEUTRO","#6ba8e0")}
+    <path d="M60 200 H490 V148" stroke="${N}" stroke-width="3" fill="none"/>`);
+  return base(`
+    ${txt(14,26,"FASE","#f87171")}
+    <path d="M60 32 H170 V64" stroke="${R}" stroke-width="3" fill="none"/>
+    <rect x="110" y="64" width="150" height="100" rx="10" fill="#241f16" stroke="${W}" stroke-width="2"/>
+    ${txt(126,92,"MÓDULO 2PM","#d9b45a",13)}${txt(126,114,"modo persiana","#a8a59f",11)}
+    <rect x="126" y="124" width="54" height="26" rx="5" fill="#1b2620" stroke="#5fbf7f"/>${txt(136,142,"SOBE","#5fbf7f",11)}
+    <rect x="190" y="124" width="56" height="26" rx="5" fill="#2a1c1c" stroke="#f87171"/>${txt(199,142,"DESCE","#f87171",11)}
+    <path d="M260 134 H330" stroke="#5fbf7f" stroke-width="3" fill="none"/>
+    <path d="M260 150 H330" stroke="#f87171" stroke-width="3" fill="none"/>
+    <rect x="330" y="104" width="86" height="76" rx="10" fill="#262626" stroke="#555"/>${txt(344,148,"MOTOR","#f3f1ec",13)}
+    <path d="M440 70 H520 M440 70 V180" stroke="#555" stroke-width="2" fill="none"/>
+    <rect x="446" y="76" width="68" height="60" rx="3" fill="#2d2d2d" stroke="#555"/>
+    ${txt(300,42,"⚠ nunca os dois juntos","#f87171",12)}`);
+}
+function buildT1(){
+  const seg=$("#t1seg"); seg.innerHTML="";
+  t.t1seg.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.textContent=s;
+    b.setAttribute("aria-pressed",i===(buildT1.m||0));b.onclick=()=>{buildT1.m=i;buildT1();};seg.appendChild(b);});
+  const m=buildT1.m||0;
+  $("#t1svg").innerHTML=svgWire(m);
+  $("#t1note").innerHTML=t.t1notes[m];
+}
+
+/* ---------- 2. corrente ---------- */
+function buildT2(){
+  const segV=$("#t2v"); if(!segV.dataset.done){
+    [["230 V",230],["127 V",127]].forEach(([lab,v],i)=>{const b=document.createElement("button");b.type="button";b.textContent=lab;
+      b.dataset.v=v;b.setAttribute("aria-pressed",i===0);b.onclick=()=>{$$("#t2v button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");calcT2();};segV.appendChild(b);});
+    segV.dataset.done=1;}
+  const segT=$("#t2t"); segT.innerHTML="";
+  t.t2tipos.forEach((lab,i)=>{const b=document.createElement("button");b.type="button";b.textContent=lab;
+    b.dataset.k=i;b.setAttribute("aria-pressed",i===(buildT2.k||0));b.onclick=()=>{buildT2.k=i;buildT2();calcT2();};segT.appendChild(b);});
+  calcT2();
+}
+function calcT2(){
+  const P=+$("#t2p").value||0, V=+($$("#t2v button").find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.v||230);
+  const motor=(buildT2.k||0)===1, I=P/V*(motor?1.4:1);
+  $("#t2out").textContent=fmt(I,2)+" A";
+  $("#t2rel").innerHTML=I>16?`<span class="pill r">&gt; 16 A</span> ${t.t2rele_no}`:`<span class="pill g">OK</span> ${t.t2rele_ok}`;
+  const w=(+$("#t2a").value||0)*15+(+$("#t2b").value||0)*1+(+$("#t2c").value||0)*0.5+(+$("#t2d").value||0)*12;
+  const need=w*1.3, amps=need/12;
+  const opts=[2,3,5,8,10,15,20], pick=opts.find(a=>a>=amps)||30;
+  $("#t2f").textContent="12 V / "+pick+" A";
+  $("#t2fd").innerHTML=`${fmt(w,1)} W + 30% = <b>${fmt(need,1)} W</b> (${fmt(amps,2)} A)`;
+}
+
+/* ---------- 3. protocolo ---------- */
+let t3a=[];
+function buildT3(){
+  t3a=[]; renderT3();
+}
+function renderT3(){
+  const box=$("#t3q"); box.innerHTML=""; $("#t3out").style.display="none";
+  const i=t3a.length;
+  if(i<t.t3qs.length){
+    const [q,...opts]=t.t3qs[i];
+    const d=document.createElement("div");d.className="q";
+    d.innerHTML=`<p>${i+1}. ${q}</p>`;
+    const seg=document.createElement("div");seg.className="seg";
+    opts.forEach((o,j)=>{const b=document.createElement("button");b.type="button";b.textContent=o;
+      b.onclick=()=>{t3a.push(j);renderT3();};seg.appendChild(b);});
+    d.appendChild(seg);box.appendChild(d);
+  }else{
+    const [obra,pontos,parede,longe]=t3a;
+    let k;
+    if(longe===1) k="lora";
+    else if(obra===0&&pontos===2) k="knx";
+    else if(parede===1) k="zw";
+    else if(pontos===0) k="wifi";
+    else k="zig";
+    const [titulo,texto]=t.t3r[k];
+    const o=$("#t3out"); o.style.display="block";
+    o.innerHTML=`<div class="lbl">${L==="pt"?"Recomendado":"Recomendado"}</div><div class="big">${titulo}</div>
+      <p style="margin:10px 0 0;font-size:14.5px;color:#ddd8cd">${texto}</p>`;
+    const b=document.createElement("button");b.type="button";b.className="";b.textContent=t.t3again;
+    b.style.cssText="margin-top:14px;background:#141414;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:9px 16px;font:700 12.5px Montserrat;cursor:pointer";
+    b.onclick=buildT3;o.appendChild(b);
+  }
+}
+
+/* ---------- 4. circadiano ---------- */
+function kelvinRGB(k){
+  const temp=k/100; let r,g,b;
+  if(temp<=66){r=255;g=99.47*Math.log(temp)-161.12;b=temp<=19?0:138.52*Math.log(temp-10)-305.04;}
+  else{r=329.7*Math.pow(temp-60,-0.133);g=288.12*Math.pow(temp-60,-0.0755);b=255;}
+  const c=v=>Math.max(0,Math.min(255,Math.round(v||0)));
+  return [c(r),c(g),c(b)];
+}
+function buildT4(){ drawT4(); }
+function drawT4(){
+  const min=+$("#t4r").value, h=Math.floor(min/60), m=min%60;
+  $("#t4hl").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+  let k,b,key;
+  if(h<6){k=2200;b=15;key="night";}
+  else if(h<9){k=4000;b=75;key="morning";}
+  else if(h<17){k=4000;b=90;key="day";}
+  else if(h<20){k=3000;b=60;key="evening";}
+  else if(h<23){k=2500;b=35;key="late";}
+  else {k=2200;b=15;key="night";}
+  const [r,g,bl]=kelvinRGB(k), a=b/100;
+  $("#t4k").textContent=k+" K"; $("#t4b").textContent=b+"%";
+  const room=$("#t4room");
+  room.style.background=`radial-gradient(120% 90% at 50% 0%, rgba(${r},${g},${bl},${0.10+a*0.60}) 0%, rgba(${r},${g},${bl},${0.03+a*0.20}) 55%, #101010 100%)`;
+  const lamp=$("#t4lamp");
+  lamp.style.background=`rgb(${r},${g},${bl})`;
+  lamp.style.boxShadow=`0 0 ${10+a*60}px ${a*18}px rgba(${r},${g},${bl},${0.25+a*0.55})`;
+  lamp.style.opacity=0.35+a*0.65;
+  $("#t4note").className="note"+(key==="night"?" warn":"");
+  $("#t4note").innerHTML=t.t4notes[key];
+}
+
+/* ---------- 5. persiana ---------- */
+function buildT5(){
+  const fa=$("#t5fa");fa.innerHTML="";
+  t.t5fachadas.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.textContent=s;
+    b.setAttribute("aria-pressed",i===(buildT5.f??2));b.onclick=()=>{buildT5.f=i;buildT5();};fa.appendChild(b);});
+  const oc=$("#t5oc");oc.innerHTML="";
+  t.t5sn.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.textContent=s;
+    b.setAttribute("aria-pressed",i===(buildT5.o||0));b.onclick=()=>{buildT5.o=i;buildT5();};oc.appendChild(b);});
+  drawT5();
+}
+function drawT5(){
+  const min=+$("#t5h").value, h=Math.floor(min/60), mm=min%60, temp=+$("#t5t").value;
+  $("#t5hl").textContent=String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0");
+  $("#t5tl").textContent=temp+" °C";
+  const az=(min-360)/720*180+90, el=Math.sin((min-360)/720*Math.PI)*62;
+  const f=buildT5.f??2, occ=(buildT5.o||0)===1;
+  const faixa=[[60,130],[130,230],[200,290]][f];
+  const sunOK=az>=faixa[0]&&az<=faixa[1]&&el>10;
+  const hot=temp>26;
+  let close=hot&&sunOK&&!occ, why;
+  if(!hot) why=t.t5why.temp; else if(!sunOK) why=t.t5why.sun; else if(occ) why=t.t5why.occ; else why=t.t5why.ok;
+  const pos=close?30:100;
+  const sx=60+ (az/360)*440, sy=Math.max(18, 170-el*2.1);
+  $("#t5svg").innerHTML=`<svg viewBox="0 0 520 220"><rect width="520" height="220" rx="12" fill="#141414"/>
+    <path d="M30 180 H490" stroke="#444" stroke-width="2"/>
+    ${el>0?`<circle cx="${sx}" cy="${sy}" r="16" fill="#d9b45a" opacity="${sunOK?1:.35}"/>
+      ${sunOK?`<path d="M${sx} ${sy+16} L330 170" stroke="#d9b45a" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>`:""}`:""}
+    <rect x="300" y="60" width="150" height="120" fill="#1d1d1d" stroke="#555"/>
+    <rect x="310" y="70" width="130" height="${100*pos/100}" fill="${close?"#3a3225":"#2b3b4a"}" stroke="#666"/>
+    <text x="316" y="${70+100*pos/100+16}" fill="#a8a59f" font-family="Montserrat" font-size="12" font-weight="700">${pos}%</text>
+    <text x="36" y="34" fill="${close?"#5fbf7f":"#a8a59f"}" font-family="Montserrat" font-size="13" font-weight="800">${close?t.t5close:t.t5open}</text>
+    <text x="36" y="206" fill="#8b8b8b" font-family="Montserrat" font-size="11" font-weight="600">azimute ${Math.round(az)}° · elevação ${Math.round(el)}°</text>
+  </svg>`;
+  $("#t5out").innerHTML=`<div class="lbl">${close?t.t5close:t.t5open}</div><p style="margin:8px 0 0;font-size:14.5px;color:#ddd8cd">${why}</p>`;
+}
+
+/* ---------- 6. bomba ---------- */
+let t6p=[true,true,true,true,true], t6lvl=45, t6timer=null, t6state="idle";
+function buildT6(){
+  const box=$("#t6chk");box.innerHTML="";
+  t.t6prots.forEach(([n,d],i)=>{
+    const w=document.createElement("label");
+    w.style.cssText="display:flex;gap:9px;align-items:flex-start;background:#141414;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;cursor:pointer";
+    w.innerHTML=`<input type="checkbox" ${t6p[i]?"checked":""} style="margin-top:4px;accent-color:#d9b45a"><span><b style="font-size:13.5px">${n}</b><br><span style="color:var(--muted);font-size:12px">${d}</span></span>`;
+    w.querySelector("input").onchange=e=>{t6p[i]=e.target.checked;drawT6();};
+    box.appendChild(w);});
+  $("#t6play").textContent=t.t6play; $("#t6dry").textContent=t.t6dry;
+  $("#t6play").onclick=()=>runT6(false); $("#t6dry").onclick=()=>runT6(true);
+  drawT6();
+}
+function runT6(dry){
+  clearInterval(t6timer);
+  if(dry){
+    t6state = t6p[0] ? "dry_ok" : "dry_bad";
+    drawT6(); return;
+  }
+  t6lvl=28; t6state="fill";
+  t6timer=setInterval(()=>{
+    t6lvl+=2.2;
+    if(t6lvl>=92){ t6lvl=92; t6state="full"; clearInterval(t6timer); }
+    drawT6();
+  },90);
+}
+function drawT6(){
+  const lvl=Math.round(t6lvl);
+  const on=t6state==="fill";
+  $("#t6svg").innerHTML=`<svg viewBox="0 0 320 250"><rect width="320" height="250" rx="12" fill="#141414"/>
+    <rect x="80" y="24" width="160" height="120" rx="6" fill="#1b1b1b" stroke="#555" stroke-width="2"/>
+    <rect x="84" y="${28+112*(1-lvl/100)}" width="152" height="${112*lvl/100}" fill="#2b4a5e" opacity=".9"/>
+    <text x="92" y="${44+112*(1-lvl/100)}" fill="#8fc6e8" font-family="Montserrat" font-size="13" font-weight="800">${lvl}%</text>
+    <path d="M160 144 V186" stroke="#555" stroke-width="4"/>
+    <circle cx="160" cy="204" r="19" fill="${on?"#1b2620":"#262626"}" stroke="${on?"#5fbf7f":"#555"}" stroke-width="2"/>
+    <text x="146" y="209" fill="${on?"#5fbf7f":"#777"}" font-family="Montserrat" font-size="11" font-weight="800">BOMBA</text>
+    <path d="M30 60 H80 M30 108 H80" stroke="#444" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="24" y="54" fill="#8b8b8b" font-family="Montserrat" font-size="10" font-weight="700">92%</text>
+    <text x="24" y="102" fill="#8b8b8b" font-family="Montserrat" font-size="10" font-weight="700">30%</text>
+  </svg>`;
+  let msg;
+  if(t6state==="dry_ok"||t6state==="dry_bad") msg=t.t6msg[t6state];
+  else if(!t6p[3]) msg=t.t6msg.cycle_bad;
+  else if(!t6p[4]) msg=t.t6msg.relay_bad;
+  else if(!t6p[1]) msg=t.t6msg.time_bad;
+  else msg=t.t6msg[t6state].replace("%N%",lvl);
+  $("#t6out").innerHTML=msg;
+}
+
+/* ---------- 7. solar ---------- */
+let t7on=[true,false,true,false,false];
+function buildT7(){
+  const box=$("#t7chk");box.innerHTML="";
+  t.t7loads.forEach(([n,p],i)=>{
+    const w=document.createElement("label");
+    w.style.cssText="display:inline-flex;gap:8px;align-items:center;background:#141414;border:1px solid var(--line);border-radius:99px;padding:8px 14px;margin:0 7px 7px 0;cursor:pointer;font-size:13.5px;font-weight:600";
+    w.innerHTML=`<input type="checkbox" ${t7on[i]?"checked":""} style="accent-color:#d9b45a"> ${n} <span style="color:var(--muted);font-size:12px">${p}</span>`;
+    w.querySelector("input").onchange=e=>{t7on[i]=e.target.checked;drawT7();};
+    box.appendChild(w);});
+  drawT7();
+}
+function drawT7(){
+  const c=$("#t7c"), x=c.getContext("2d"), W=c.width, H=c.height, P=38;
+  x.clearRect(0,0,W,H);
+  const prod=h=>h<7||h>19?0:3800*Math.pow(Math.sin((h-7)/12*Math.PI),1.5);
+  const watts=[2000,3500,750,1200,1000];
+  const base=h=>(h<6?260:h<9?700:h<17?420:h<23?1150:320);
+  const shifted=h=>{let s=0;if(h>=11&&h<=16){t7on.forEach((o,i)=>{if(o)s+=watts[i];});}return s;};
+  const unshifted=h=>{let s=0;if(h>=19&&h<=22){t7on.forEach((o,i)=>{if(!o)s+=watts[i];});}return s;};
+  const cons=h=>base(h)+shifted(h)+unshifted(h);
+  const maxY=5200, sx=h=>P+(h/24)*(W-P-14), sy=v=>H-26-(v/maxY)*(H-50);
+  x.strokeStyle="#2a2a2a";x.lineWidth=1;
+  for(let v=0;v<=5000;v+=1000){x.beginPath();x.moveTo(P,sy(v));x.lineTo(W-14,sy(v));x.stroke();
+    x.fillStyle="#6c6c6c";x.font="11px Montserrat, sans-serif";x.fillText((v/1000)+" kW",4,sy(v)+4);}
+  for(let h=0;h<=24;h+=4){x.fillStyle="#6c6c6c";x.fillText(h+"h",sx(h)-7,H-8);}
+  x.beginPath();x.moveTo(sx(0),sy(0));
+  for(let h=0;h<=24;h+=.25){const v=Math.min(prod(h),cons(h));x.lineTo(sx(h),sy(v));}
+  x.lineTo(sx(24),sy(0));x.closePath();x.fillStyle="rgba(217,180,90,.30)";x.fill();
+  const line=(f,col,wd)=>{x.beginPath();for(let h=0;h<=24;h+=.25){const v=f(h);h===0?x.moveTo(sx(h),sy(v)):x.lineTo(sx(h),sy(v));}x.strokeStyle=col;x.lineWidth=wd;x.stroke();};
+  line(prod,"#d9b45a",2.5); line(cons,"#6ba8e0",2.5);
+  // consumo de referência: as mesmas cargas, todas à noite (nada deslocado)
+  const consBase=h=>{let s=0;if(h>=19&&h<=22){t7on.forEach((o,i)=>{s+=watts[i];});}
+    return base(h)+s+unshifted(h)-(h>=19&&h<=22?unshifted(h):0);};
+  let p=0,u=0,uBase=0;
+  for(let h=0;h<24;h+=.1){
+    p+=prod(h)*.1;
+    u+=Math.min(prod(h),cons(h))*.1;
+    uBase+=Math.min(prod(h),consBase(h))*.1;
+  }
+  const pct=p>0?u/p*100:0;
+  $("#t7a").textContent=Math.round(pct)+"%";
+  // o ganho é o que deixou de ser comprado da rede por ter deslocado as cargas
+  const ganhoDia=Math.max(0,(u-uBase))/1000, eco=ganhoDia*365*0.18;
+  $("#t7e").textContent=eur(eco);
+  const leg=[[t.t7leg[0],"#d9b45a"],[t.t7leg[1],"#6ba8e0"],[t.t7leg[2],"rgba(217,180,90,.45)"]];
+  let lx=P;
+  leg.forEach(([n,col])=>{x.fillStyle=col;x.fillRect(lx,8,14,8);x.fillStyle="#a8a59f";x.font="600 11px Montserrat, sans-serif";x.fillText(n,lx+19,16);lx+=x.measureText(n).width+46;});
+}
+
+/* ---------- 8. diagnostico ---------- */
+function buildT8(){
+  const s=$("#t8s");s.innerHTML="";
+  t.t8cases.forEach(([n],i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;s.appendChild(o);});
+  s.onchange=drawT8; drawT8();
+}
+function drawT8(){
+  const i=+$("#t8s").value||0, steps=t.t8cases[i][1], box=$("#t8steps");
+  box.innerHTML="";
+  steps.forEach(([cam,txt],j)=>{
+    const d=document.createElement("div");d.className="step"+(j<2?" active":"");
+    d.innerHTML=`<b style="color:var(--gold)">${t.t8layers[j]}</b><small>${txt}</small>`;
+    box.appendChild(d);});
+  const n=document.createElement("div");n.className="note";n.innerHTML=t.t8hint;box.appendChild(n);
+}
+
+/* ---------- 9. preco ---------- */
+function buildT9(){ calcT9(); }
+function calcT9(){
+  const m=+$("#t9m").value||0, hi=+$("#t9hi").value||0, hp=+$("#t9hp").value||0, km=+$("#t9km").value||0;
+  const vMat=m*1.35, vIns=hi*50, vProg=hp*75, sub=vMat+vIns+vProg;
+  const vProj=sub*0.18, vKm=km*0.45, vImp=(sub+vProj+vKm)*0.10;
+  const tot=sub+vProj+vKm+vImp;
+  const vals=[vMat,vIns,vProg,vProj,vKm,vImp];
+  $("#t9tb").innerHTML=t.t9rows.map((r,i)=>`<tr><td>${r}</td><td style="text-align:right;font-weight:700">${eur(vals[i])}</td></tr>`).join("");
+  $("#t9p").textContent=eur(tot);
+  const lucro=tot-m, mg=m>0?(tot/m):0;
+  $("#t9mg").innerHTML=t.t9mgt.replace("%M%",fmt(mg,1)+"×").replace("%L%",eur(lucro));
+  $("#t9note").className="note"+(km>0?"":" warn");
+  $("#t9note").innerHTML=km>0?t.t9note:(L==="pt"
+    ?"Deslocamento zerado. Um projeto a 40 km come um dia inteiro e não aparece em lugar nenhum do orçamento — é assim que iniciante trabalha de graça."
+    :"Desplazamiento a cero. Un proyecto a 40 km se come un día entero y no aparece en ninguna parte del presupuesto — así es como se trabaja gratis.");
+}
+
+/* ---------- menu + i18n ---------- */
+function buildMenu(){
+  const m=$("#menu");m.innerHTML="";
+  t.menu.forEach(([n,d,mod],i)=>{
+    const b=document.createElement("button");b.type="button";
+    b.innerHTML=`<span class="mod">${mod}</span><b>${n}</b><span>${d}</span>`;
+    b.setAttribute("aria-current",i===cur?"true":"false");
+    b.onclick=()=>{cur=i;show();};m.appendChild(b);});
+}
+function show(){
+  $$(".tool").forEach((s,i)=>s.classList.toggle("on",i===cur));
+  $$("#menu button").forEach((b,i)=>b.setAttribute("aria-current",i===cur?"true":"false"));
+  [buildT1,buildT2,buildT3,buildT4,buildT5,buildT6,buildT7,buildT8,buildT9][cur]();
+}
+function setLang(l){
+  L=(l==="es")?"es":"pt"; t=T[L];
+  document.documentElement.lang=L==="pt"?"pt-BR":"es";
+  document.title=(L==="pt"?"Laboratório Virtual · Automação Residencial Inteligente 4.0":"Laboratorio Virtual · Automatización Residencial Inteligente 4.0");
+  $$("[data-t]").forEach(e=>{const k=e.dataset.t; if(t[k]!==undefined) e.innerHTML=t[k];});
+  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.set===L?"true":"false"));
+  $("[data-back]").setAttribute("href",L==="es"?"/curso-residencial/?lang=es":"/curso-residencial/");
+  try{localStorage.setItem("dk_lang",L);}catch(e){}
+  buildMenu(); show();
+}
+$$(".lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.set)));
+["t2p","t2a","t2b","t2c","t2d"].forEach(id=>$("#"+id).addEventListener("input",calcT2));
+$("#t4r").addEventListener("input",drawT4);
+$("#t5h").addEventListener("input",drawT5);
+$("#t5t").addEventListener("input",drawT5);
+["t9m","t9hi","t9hp","t9km"].forEach(id=>$("#"+id).addEventListener("input",calcT9));
+let q=new URLSearchParams(location.search).get("lang"), sv=null;
+try{sv=localStorage.getItem("dk_lang");}catch(e){}
+const nav=(navigator.language||"pt").slice(0,2).toLowerCase();
+setLang(q||sv||(nav==="es"?"es":"pt"));
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body></html>
