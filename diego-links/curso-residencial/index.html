@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Curso Automação Residencial Inteligente 4.0 · Diego | Automação &amp; Gestão</title>
+<meta name="description" content="Formação profissional em automação residencial: 13 módulos, 15 projetos práticos com preços reais e o módulo de negócio para viver disso.">
+<meta property="og:title" content="Automação Residencial Inteligente 4.0 — Diego Vilariño">
+<meta property="og:description" content="Do primeiro relé ao negócio próprio. 13 módulos, 15 projetos práticos, preços reais e como orçar.">
+<meta property="og:image" content="https://diego-vilarino.vercel.app/curso-residencial/capa-pt.webp">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161616'/%3E%3Ctext x='32' y='42' font-family='Arial Black,Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%23d9b45a'%3EDK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#151515;--card:#1f1f1f;--line:rgba(255,255,255,.09);--ink:#f3f1ec;--muted:#a8a59f;--gold:#d9b45a;--red:#f87171}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px}
+.lang{display:flex;gap:4px;background:#1f1f1f;border:1px solid var(--line);border-radius:99px;padding:4px}
+.lang button{border:0;background:transparent;color:var(--muted);font:700 12.5px Montserrat,sans-serif;padding:7px 12px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--gold);color:#1a1405}
+section[data-lang]{display:none}section[data-lang].on{display:block}
+.hero{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:start;margin-top:24px}
+.hero .cover{width:100%;height:auto;border-radius:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);border:1px solid rgba(217,180,90,.3)}
+.kicker{font-weight:800;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 46px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 0}h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:16.5px;font-weight:600;color:#e3dfd6;margin:14px 0 0}
+.price{margin-top:16px}.price b{font:400 40px/1 Anton,sans-serif;color:#fff}.price small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:14px;padding:16px 18px;margin-top:14px;font-size:17px}
+.btn.p{background:var(--gold);color:#1a1405;box-shadow:0 10px 30px rgba(217,180,90,.25)}
+.soon{font-size:12.5px;color:var(--muted);margin:8px 0 0;text-align:center}
+h2{font:400 26px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:44px 0 14px;display:flex;align-items:center;gap:12px}
+h2:after{content:"";flex:1;height:1px;background:var(--line)}
+ul{list-style:none;margin:0;padding:0}
+.pains{display:grid;gap:10px}.pains li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:12px 14px;font-weight:600}
+.mods{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mods li{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mods li span{font:400 26px/1 Anton,sans-serif;color:var(--gold);flex:none;width:40px}
+.mods b{font-size:16px}.mods p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.gets{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gets li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px 11px 36px;position:relative;font-weight:600;font-size:14.5px}
+.gets li:before{content:"✓";position:absolute;left:13px;color:var(--gold);font-weight:800}
+.who{display:flex;flex-wrap:wrap;gap:8px}.who span{border:1px solid rgba(217,180,90,.4);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13.5px}
+.inst{display:flex;gap:16px;align-items:center;background:linear-gradient(180deg,#24201a,#1c1a16);border:1px solid rgba(217,180,90,.35);border-radius:16px;padding:16px}
+.inst img{width:96px;height:auto;flex:none}.inst p{margin:0;font-size:15px}
+.guar{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.guar p{margin:4px 0 0;color:var(--muted)}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--muted);margin:8px 0 0}
+.cta{margin-top:40px;text-align:center;background:var(--card);border:1px solid rgba(217,180,90,.45);border-radius:20px;padding:26px 18px}
+.cta h3{font:400 32px/1.1 Anton,sans-serif;text-transform:uppercase;margin:0}
+.note{font-size:12px;color:#7d7a74;text-align:center;margin-top:18px}
+.proj{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.proj li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;font-weight:600}
+.proj li small{display:block;color:var(--gold);font-weight:700;font-size:12.5px;margin-top:3px}
+footer{margin-top:16px;text-align:center;font-size:12px;color:#7d7a74}
+@media (max-width:560px){.hero{grid-template-columns:1fr}.hero .cover{width:62%;margin:0 auto;display:block}h1{font-size:40px}.gets,.proj{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="/" data-back>‹ <span>Todos os links</span></a>
+<div class="lang" role="group" aria-label="Idioma"><button type="button" data-set="pt" aria-pressed="true">PT</button><button type="button" data-set="es" aria-pressed="false">ES</button></div></div>
+
+<section data-lang="pt" lang="pt-BR">
+<div class="hero"><img class="cover" src="/curso-residencial/capa-pt.webp" alt="" width="840" height="1188"><div>
+<div class="kicker">Curso online · Apostila + 15 projetos + certificado</div><h1>Automação Residencial <em>Inteligente 4.0</em></h1><p class="lead">Do primeiro relé ao negócio próprio. A formação feita por quem passou 18 anos na manutenção industrial e sabe o que quebra, o que dá chamado e o que o cliente reclama seis meses depois.</p>
+<div class="price"><b>R$ 197</b><small>Pagamento único · acesso imediato · parcelamento pela Hotmart</small></div><a class="btn p" data-buy="pt" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quero%20o%20curso%20Automa%C3%A7%C3%A3o%20Residencial%20Inteligente%204.0">Quero me inscrever</a><p class="soon" data-soon="pt">Inscrições pela Hotmart em breve. Clique para entrar na lista e ser avisado primeiro.</p></div></div>
+
+<h2>Você se reconhece?</h2><ul class="pains"><li>Você instala, funciona na entrega e três semanas depois o cliente diz que “trava sozinho”.</li><li>Abre a caixa do interruptor e não tem neutro — e aí trava o orçamento.</li><li>Sabe montar, mas não sabe quanto cobrar.</li><li>Vende hora de mão de obra enquanto outros vendem projeto.</li><li>Aprendeu em vídeo solto e ninguém nunca falou de norma, garantia ou contrato.</li></ul>
+
+<h2>O que você vai aprender</h2><ol class="mods">
+<li><span>01</span><div><b>Fundamentos elétricos da automação</b><p>Por que 90% das falhas são elétricas: neutro, carga mínima, contator, dimensionamento de fonte e os 5 passos de segurança.</p></div></li>
+<li><span>02</span><div><b>Protocolos e redes</b><p>Wi-Fi, Zigbee, Z-Wave, Thread, Matter 1.6, KNX, Modbus, DALI, LoRaWAN e MQTT. Qual usar em cada projeto e como justificar ao cliente.</p></div></li>
+<li><span>03</span><div><b>Plataformas e controladores</b><p>Home Assistant do zero, ESPHome, ESP32, Shelly, Sonoff e CLP. Nuvem × local e a pergunta única que vende sistema local.</p></div></li>
+<li><span>04</span><div><b>Iluminação inteligente</b><p>Três arquiteturas de instalação, dimerização sem zumbido, luz circadiana e as cinco cenas que o cliente realmente usa.</p></div></li>
+<li><span>05</span><div><b>Climatização, persianas e conforto</b><p>Zoneamento com TRV, ar-condicionado com realimentação real, persiana por posição solar e economia comprovada de 15 a 25%.</p></div></li>
+<li><span>06</span><div><b>Segurança eletrônica e acessos</b><p>CFTV em VLAN isolada, fechaduras, alarme com confirmação cruzada, RGPD/LGPD e simulação de presença que convence.</p></div></li>
+<li><span>07</span><div><b>Água, irrigação e áreas externas</b><p>Corte automático por vazamento, caixa d'água com todas as proteções da bomba, irrigação por setores e LoRaWAN no sítio.</p></div></li>
+<li><span>08</span><div><b>Energia inteligente</b><p>Medição por circuito, autoconsumo solar de 30% para 70% sem bateria, tarifa horária e redução da potência contratada.</p></div></li>
+<li><span>09</span><div><b>Alto padrão e integração total</b><p>Rack profissional, áudio multiroom, home theater, hierarquia de interfaces e a documentação de entrega que aumenta o preço.</p></div></li>
+<li><span>10</span><div><b>Inteligência artificial na casa</b><p>Visão computacional local, aprendizado térmico, detecção de anomalia e o relatório mensal que sustenta a mensalidade.</p></div></li>
+<li><span>11</span><div><b>Normas, segurança e cibersegurança</b><p>REBT e ITC-BT-51, NBR 5410, NR-10, RGPD e o checklist de 10 pontos de segurança digital que quase ninguém entrega.</p></div></li>
+<li><span>12</span><div><b>Comissionamento e diagnóstico</b><p>Protocolo de entrega de 10 pontos, método de diagnóstico em 6 camadas e tabela de falhas por sintoma.</p></div></li>
+<li><span>13</span><div><b>Da técnica ao negócio</b><p>Fórmula de precificação, visita técnica, proposta em três opções, contrato de manutenção e meta de receita para 24 meses.</p></div></li>
+</ol>
+
+<h2>15 projetos práticos completos</h2><ul class="proj">
+<li>Apartamento de baixo custo<small>material 186 € · vende 650–950 €</small></li>
+<li>Casa completa com Home Assistant<small>material 979 € · vende 3.200–4.800 €</small></li>
+<li>Iluminação circadiana<small>material 320 € · vende 1.100–1.600 €</small></li>
+<li>Climatização por zonas<small>material 450 € · vende 1.400–2.100 €</small></li>
+<li>Controle de acesso RFID e biometria<small>material 340 € · vende 900–1.400 €</small></li>
+<li>CFTV com IA local<small>material 780 € · vende 2.400–3.600 €</small></li>
+<li>Caixa d'água e bomba protegida<small>material 165 € · vende 550–850 €</small></li>
+<li>Irrigação por setores<small>material 240 € · vende 900–1.400 €</small></li>
+<li>Persianas por sol e temperatura<small>material 162 € · vende 850–1.300 €</small></li>
+<li>Corte automático por vazamento<small>material 285 € · vende 750–1.100 €</small></li>
+<li>Piscina com prioridade solar<small>material 390 € · vende 1.200–1.800 €</small></li>
+<li>Casa de alto padrão integrada<small>vende 18.000–45.000 €</small></li>
+<li>Gestão de energia solar<small>material 310 € · vende 1.400–2.200 €</small></li>
+<li>Monitoramento rural LoRaWAN<small>material 520 € · vende 1.800–3.000 €</small></li>
+<li>IA e manutenção preditiva<small>+ mensalidade de 60–120 €</small></li>
+</ul>
+
+<h2>O que você recebe</h2><ul class="gets"><li>Apostila completa em PDF (98 páginas)</li><li>13 módulos · 120 horas de formação</li><li>15 projetos com lista de material e preço</li><li>Código YAML pronto para usar</li><li>Plano de estudo de 180 dias</li><li>Questionários por módulo</li><li>Modelo de proposta comercial</li><li>Modelo de contrato de manutenção</li><li>Protocolo de comissionamento</li><li>Tabela de preços de serviço (BR e ES)</li><li>Projeto final avaliado</li><li>Certificado de conclusão</li></ul>
+
+<h2>Para quem é</h2><div class="who"><span>Eletricistas</span><span>Técnicos de manutenção</span><span>Instaladores de CFTV e alarmes</span><span>Técnicos em eletrônica</span><span>Quem quer abrir empresa</span><span>Quem quer trabalhar na Europa</span></div>
+
+<h2>Quem ensina</h2><div class="inst"><img src="/diego.webp" alt="" width="640" height="822"><p><b>Diego Vilariño Batista</b> passou 18 anos no Grupo 3 Corações, de auxiliar de produção a supervisor de manutenção. Formado em automação industrial, fundou a DK Automação Industrial e hoje trabalha com automação em Madri, na Espanha.</p></div>
+
+<div class="guar"><b>🛡 Garantia de 7 dias</b><p>Se o curso não for para você, peça o reembolso em até 7 dias pela própria Hotmart.</p></div>
+
+<h2>Perguntas frequentes</h2><div class="faq">
+<details><summary>Preciso saber programar?</summary><p>Não. O curso usa ESPHome e Home Assistant, onde você descreve o que quer em vez de programar. Todo o código necessário vem pronto e explicado.</p></details>
+<details><summary>Preciso comprar muito material?</summary><p>A bancada mínima custa cerca de 180 € ou R$ 1.100 e serve para praticamente todos os exercícios. O curso também indica um laboratório virtual gratuito para quem quer começar sem comprar nada.</p></details>
+<details><summary>Serve para o Brasil e para a Espanha?</summary><p>Sim. Os preços aparecem nas duas moedas e as normas dos dois países estão no módulo 11: REBT e ITC-BT-51 na Espanha, NBR 5410 e NR-10 no Brasil.</p></details>
+<details><summary>Vou aprender a cobrar pelo serviço?</summary><p>Sim, e esse é o diferencial do curso. O módulo 13 traz a fórmula de precificação, a tabela de preços praticados, o modelo de proposta em três opções e o contrato de manutenção.</p></details>
+<details><summary>Posso fazer instalações sozinho depois do curso?</summary><p>Toda a parte de bancada, programação e configuração, sim. Intervenção na rede elétrica exige profissional habilitado: na Espanha, instalador autorizado de baixa tensão; no Brasil, profissional com registro e cumprimento da NR-10. O curso deixa essa separação clara em todos os módulos.</p></details>
+<details><summary>Recebo certificado?</summary><p>Sim, ao concluir os questionários e entregar o projeto final.</p></details>
+</div>
+
+<div class="cta"><h3>Pare de vender hora.<br>Comece a vender projeto.</h3><div class="price"><b>R$ 197</b></div><a class="btn p" data-buy="pt" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quero%20o%20curso%20Automa%C3%A7%C3%A3o%20Residencial%20Inteligente%204.0">Quero me inscrever</a><p class="soon" data-soon="pt">Inscrições pela Hotmart em breve. Clique para entrar na lista e ser avisado primeiro.</p></div>
+<p class="note">Este curso não substitui treinamento de segurança, habilitação profissional nem os manuais dos fabricantes. Os preços de material e de serviço são referências de mercado de 2026 e variam por região.</p>
+</section>
+
+<section data-lang="es" lang="es">
+<div class="hero"><img class="cover" src="/curso-residencial/capa-es.webp" alt="" width="840" height="1188"><div>
+<div class="kicker">Curso online · Manual + 15 proyectos + certificado</div><h1>Automatización Residencial <em>Inteligente 4.0</em></h1><p class="lead">Del primer relé al negocio propio. La formación creada por quien pasó 18 años en mantenimiento industrial y sabe lo que se avería, lo que genera avisos y de qué se queja el cliente seis meses después.</p>
+<div class="price"><b>59 €</b><small>Pago único · acceso inmediato · pago seguro con Hotmart</small></div><a class="btn p" data-buy="es" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quiero%20el%20curso%20Automatizaci%C3%B3n%20Residencial%20Inteligente%204.0">Quiero inscribirme</a><p class="soon" data-soon="es">Inscripciones en Hotmart muy pronto. Haz clic para apuntarte a la lista y enterarte el primero.</p></div></div>
+
+<h2>¿Te suena?</h2><ul class="pains"><li>Instalas, funciona el día de la entrega y tres semanas después el cliente dice que “se bloquea solo”.</li><li>Abres la caja del interruptor y no hay neutro — y ahí se te cae el presupuesto.</li><li>Sabes montar, pero no sabes cuánto cobrar.</li><li>Vendes horas de mano de obra mientras otros venden proyecto.</li><li>Aprendiste con vídeos sueltos y nadie te habló nunca de normativa, garantía ni contrato.</li></ul>
+
+<h2>Lo que vas a aprender</h2><ol class="mods">
+<li><span>01</span><div><b>Fundamentos eléctricos de la automatización</b><p>Por qué el 90% de los fallos son eléctricos: neutro, carga mínima, contactor, dimensionado de fuente y los 5 pasos de seguridad.</p></div></li>
+<li><span>02</span><div><b>Protocolos y redes</b><p>Wi-Fi, Zigbee, Z-Wave, Thread, Matter 1.6, KNX, Modbus, DALI, LoRaWAN y MQTT. Cuál usar en cada proyecto y cómo justificarlo al cliente.</p></div></li>
+<li><span>03</span><div><b>Plataformas y controladores</b><p>Home Assistant desde cero, ESPHome, ESP32, Shelly, Sonoff y PLC. Nube × local y la pregunta que vende un sistema local.</p></div></li>
+<li><span>04</span><div><b>Iluminación inteligente</b><p>Tres arquitecturas de instalación, regulación sin zumbido, luz circadiana y las cinco escenas que el cliente usa de verdad.</p></div></li>
+<li><span>05</span><div><b>Climatización, persianas y confort</b><p>Zonificación con válvulas termostáticas, aire acondicionado con realimentación real, persiana por posición solar y ahorro probado del 15 al 25%.</p></div></li>
+<li><span>06</span><div><b>Seguridad electrónica y accesos</b><p>CCTV en VLAN aislada, cerraduras, alarma con confirmación cruzada, RGPD y simulación de presencia que convence.</p></div></li>
+<li><span>07</span><div><b>Agua, riego y exteriores</b><p>Corte automático por fuga, depósito con todas las protecciones de la bomba, riego por sectores y LoRaWAN en el campo.</p></div></li>
+<li><span>08</span><div><b>Energía inteligente</b><p>Medición por circuito, autoconsumo del 30% al 70% sin batería, tarifa horaria y reducción de la potencia contratada.</p></div></li>
+<li><span>09</span><div><b>Alta gama e integración total</b><p>Rack profesional, audio multiroom, home cinema, jerarquía de interfaces y la documentación de entrega que sube el precio.</p></div></li>
+<li><span>10</span><div><b>Inteligencia artificial en la casa</b><p>Visión por computador local, aprendizaje térmico, detección de anomalías y el informe mensual que sostiene la cuota.</p></div></li>
+<li><span>11</span><div><b>Normativa, seguridad y ciberseguridad</b><p>REBT e ITC-BT-51, RGPD y el checklist de 10 puntos de seguridad digital que casi nadie entrega.</p></div></li>
+<li><span>12</span><div><b>Puesta en marcha y diagnóstico</b><p>Protocolo de entrega de 10 puntos, método de diagnóstico en 6 capas y tabla de averías por síntoma.</p></div></li>
+<li><span>13</span><div><b>De la técnica al negocio</b><p>Fórmula de precios, visita técnica, propuesta en tres opciones, contrato de mantenimiento y objetivo de ingresos a 24 meses.</p></div></li>
+</ol>
+
+<h2>15 proyectos prácticos completos</h2><ul class="proj">
+<li>Piso de bajo coste<small>material 186 € · se vende por 650–950 €</small></li>
+<li>Casa completa con Home Assistant<small>material 979 € · 3.200–4.800 €</small></li>
+<li>Iluminación circadiana<small>material 320 € · 1.100–1.600 €</small></li>
+<li>Climatización por zonas<small>material 450 € · 1.400–2.100 €</small></li>
+<li>Control de acceso RFID y biometría<small>material 340 € · 900–1.400 €</small></li>
+<li>CCTV con IA local<small>material 780 € · 2.400–3.600 €</small></li>
+<li>Depósito y bomba protegida<small>material 165 € · 550–850 €</small></li>
+<li>Riego por sectores<small>material 240 € · 900–1.400 €</small></li>
+<li>Persianas por sol y temperatura<small>material 162 € · 850–1.300 €</small></li>
+<li>Corte automático por fuga de agua<small>material 285 € · 750–1.100 €</small></li>
+<li>Piscina con prioridad solar<small>material 390 € · 1.200–1.800 €</small></li>
+<li>Vivienda de alta gama integrada<small>18.000–45.000 €</small></li>
+<li>Gestión de energía solar<small>material 310 € · 1.400–2.200 €</small></li>
+<li>Monitorización rural LoRaWAN<small>material 520 € · 1.800–3.000 €</small></li>
+<li>IA y mantenimiento predictivo<small>+ cuota de 60–120 €</small></li>
+</ul>
+
+<h2>Lo que recibes</h2><ul class="gets"><li>Manual completo en PDF (98 páginas)</li><li>13 módulos · 120 horas de formación</li><li>15 proyectos con lista de material y precio</li><li>Código YAML listo para usar</li><li>Plan de estudio de 180 días</li><li>Cuestionarios por módulo</li><li>Modelo de propuesta comercial</li><li>Modelo de contrato de mantenimiento</li><li>Protocolo de puesta en marcha</li><li>Tabla de precios de servicio (ES y BR)</li><li>Proyecto final evaluado</li><li>Certificado de finalización</li></ul>
+
+<h2>Para quién es</h2><div class="who"><span>Electricistas</span><span>Técnicos de mantenimiento</span><span>Instaladores de CCTV y alarmas</span><span>Técnicos en electrónica</span><span>Quien quiere montar su empresa</span><span>Quien busca un oficio con demanda</span></div>
+
+<h2>Quién enseña</h2><div class="inst"><img src="/diego.webp" alt="" width="640" height="822"><p><b>Diego Vilariño Batista</b> pasó 18 años en el Grupo 3 Corações (Brasil), de auxiliar de producción a supervisor de mantenimiento. Formado en automatización industrial, fundó DK Automação Industrial y hoy trabaja con automatización en Madrid.</p></div>
+
+<div class="guar"><b>🛡 Garantía de 15 días</b><p>Si el curso no es para ti, pide el reembolso en un plazo de 15 días a través de Hotmart.</p></div>
+
+<h2>Preguntas frecuentes</h2><div class="faq">
+<details><summary>¿Necesito saber programar?</summary><p>No. El curso usa ESPHome y Home Assistant, donde describes lo que quieres en vez de programar. Todo el código necesario viene hecho y explicado.</p></details>
+<details><summary>¿Tengo que comprar mucho material?</summary><p>El banco de pruebas mínimo cuesta unos 180 € y sirve para casi todos los ejercicios. El curso también indica un laboratorio virtual gratuito para empezar sin comprar nada.</p></details>
+<details><summary>¿Sirve para España y para Brasil?</summary><p>Sí. Los precios aparecen en las dos monedas y la normativa de ambos países está en el módulo 11: REBT e ITC-BT-51 en España, NBR 5410 y NR-10 en Brasil.</p></details>
+<details><summary>¿Voy a aprender a cobrar por el servicio?</summary><p>Sí, y ese es el diferencial del curso. El módulo 13 trae la fórmula de precios, la tabla de tarifas del mercado, el modelo de propuesta en tres opciones y el contrato de mantenimiento.</p></details>
+<details><summary>¿Puedo hacer instalaciones por mi cuenta tras el curso?</summary><p>Toda la parte de banco de pruebas, programación y configuración, sí. Intervenir en la instalación eléctrica exige instalador autorizado en baja tensión. El curso deja esa separación clara en todos los módulos.</p></details>
+<details><summary>¿Recibo certificado?</summary><p>Sí, al completar los cuestionarios y entregar el proyecto final.</p></details>
+</div>
+
+<div class="cta"><h3>Deja de vender horas.<br>Empieza a vender proyectos.</h3><div class="price"><b>59 €</b></div><a class="btn p" data-buy="es" href="mailto:diegodkautomacaoindustrial@gmail.com?subject=Quiero%20el%20curso%20Automatizaci%C3%B3n%20Residencial%20Inteligente%204.0">Quiero inscribirme</a><p class="soon" data-soon="es">Inscripciones en Hotmart muy pronto. Haz clic para apuntarte a la lista y enterarte el primero.</p></div>
+<p class="note">Este curso no sustituye la formación en prevención de riesgos, la habilitación profesional ni los manuales de los fabricantes. Los precios de material y de servicio son referencias de mercado de 2026 y varían por zona.</p>
+</section>
+
+<footer>© DK Automação Industrial · Madrid · España</footer>
+</div>
+<script>
+// Cole aqui os links de checkout da Hotmart quando o produto for aprovado:
+var HOTMART={pt:"",es:""};
+(function(){
+ var meta={pt:{back:"Todos os links",title:'Curso Automação Residencial Inteligente 4.0 · Diego | Automação & Gestão',html:"pt-BR"},es:{back:"Todos los enlaces",title:'Curso Automatización Residencial Inteligente 4.0 · Diego | Automatización y Gestión',html:"es"}};
+ Object.keys(HOTMART).forEach(function(k){if(HOTMART[k]){document.querySelectorAll('[data-buy="'+k+'"]').forEach(function(a){a.href=HOTMART[k];a.target="_blank";a.rel="noopener"});document.querySelectorAll('[data-soon="'+k+'"]').forEach(function(p){p.remove()})}});
+ function set(l){if(!meta[l])l="pt";document.querySelectorAll("section[data-lang]").forEach(function(s){s.classList.toggle("on",s.dataset.lang===l)});
+  document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.set===l?"true":"false")});
+  document.querySelector("[data-back] span").textContent=meta[l].back;document.title=meta[l].title;document.documentElement.lang=meta[l].html;
+  try{localStorage.setItem("dk_lang",l)}catch(e){}}
+ document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.set);window.scrollTo(0,0)})});
+ var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("dk_lang")}catch(e){}
+ var n=(navigator.language||"pt").slice(0,2).toLowerCase();set(q||s||(n==="es"?"es":"pt"));
+})();
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
