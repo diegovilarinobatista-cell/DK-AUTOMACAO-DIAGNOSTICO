@@ -203,7 +203,9 @@ var HOTMART={pt:"https://pay.hotmart.com/J108955758F",es:"https://pay.hotmart.co
   try{localStorage.setItem("dk_lang",l)}catch(e){}}
  document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.set);window.scrollTo(0,0)})});
  var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("dk_lang")}catch(e){}
- var n=(navigator.language||"pt").slice(0,2).toLowerCase();set(q||s||(n==="es"?"es":"pt"));
+ var n=(navigator.language||"pt").toLowerCase();
+ // Só navegador em português cai na oferta em reais. Todo o resto vai para a oferta em euros.
+ var padrao=(n.indexOf("pt")===0)?"pt":"es";set(q||s||padrao);
 })();
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
