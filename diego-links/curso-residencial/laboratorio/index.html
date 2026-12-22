@@ -79,7 +79,7 @@ footer a{color:var(--muted)}
 </style></head><body><div class="wrap">
 
 <div class="top"><a class="back" href="/curso-residencial/" data-back>‹ <span data-t="back">Voltar ao curso</span></a>
-<div class="lang" role="group" aria-label="Idioma"><button type="button" data-set="pt" aria-pressed="true">PT</button><button type="button" data-set="es" aria-pressed="false">ES</button></div></div>
+<div class="lang" role="group" aria-label="Idioma"><button type="button" data-set="pt" aria-pressed="true">PT</button><button type="button" data-set="es" aria-pressed="false">ES</button><button type="button" data-set="en" aria-pressed="false">EN</button></div></div>
 
 <header class="hero">
   <div class="kicker" data-t="kicker">Laboratório virtual · DK Automação Industrial</div>
@@ -393,11 +393,92 @@ t9pre:"Precio sugerido",t9mgt:"Margen sobre el material: <b>%M%</b> · Beneficio
 t9note:"Cobra la visita técnica (60–90 €) y descuéntala del contrato si se cierra. Filtra curiosos y sube la tasa de cierre, porque quien paga la visita tiene intención real.",
 ctah:"Esto es una muestra",ctap:"Los nueve simuladores salen de los 13 módulos y los 15 proyectos del curso completo.",ctab:"Ver el curso",
 fback:"Automatización Residencial Inteligente 4.0"
-}};
+},en:{
+back:"Back to the course",kicker:"Virtual lab · DK Automação Industrial",h1:'Learn by <em>doing</em>',
+lead:"Nine simulators for the concepts that are hard to grasp by reading. Move the controls and see what changes — it is the same reasoning you will use in the client's home.",
+menu:[["Wiring diagrams","The 4 ways to automate a point","Modules 1 and 4"],
+["Current and power supply","Sizing it right the first time","Module 1"],
+["Which protocol","Decide in 4 questions","Module 2"],
+["Circadian lighting","The easiest sale on the market","Module 4"],
+["Sun-driven blinds","Stop the heat before it gets in","Module 5"],
+["Water tank","The 5 pump protections","Module 7"],
+["Solar surplus","From 30% to 70% with no battery","Module 8"],
+["Troubleshooting","6 layers, from electrical upwards","Module 12"],
+["What to charge","The pricing formula","Module 13"]],
+t1h:"Wiring diagrams",t1w:"The same light point can be automated in four ways. Which one works depends on one thing only: what is inside the wall box.",
+t1seg:["Plain switch","Module behind the switch","No neutral in the box","Blinds (interlocked)"],
+t1notes:["Starting point: the live goes into the switch, comes back through the lamp and closes on the neutral. No intelligence, no problems.",
+"The module goes in the wall box. L and N power the module, SW reads the old switch, O drives the lamp. <b>The wall switch keeps working</b> — and that is not a detail, it is the rule that saves the project.",
+"Older homes only bring the live to the switch. Three ways out, in this order: run a neutral; use a no-neutral module (it may flicker with low-power LEDs); or <b>put the module at the light fitting</b>, where there is live and neutral, and use the switch only as a signal.",
+"UP and DOWN must never be powered at the same time, or the motor burns. The module interlocks in firmware, but confirm <b>blinds mode</b> before powering up and respect a 500 ms dead time when reversing."],
+t2h:"Current and sizing",t2w:"The sneakiest fault in home automation: it works on handover day and starts freezing three weeks later. It is almost always the power supply.",
+t2pot:"Load power (W)",t2ten:"Mains voltage",t2tipo:"Load type",t2cor:"Current",t2quadro:"Automation panel",
+t2pi:"Raspberry Pi / mini PC",t2esp:"ESP32",t2rele:"12 V relays",t2rot:"Router / switch",t2fonte:"Recommended power supply",
+t2tipos:["Resistive / LED","Motor"],
+t2note:"Rule: add everything up and add 30%. A power supply at its limit works on the bench, works at handover, and starts rebooting on its own when all the automations run together.",
+t2rele_ok:"Can go straight to the module's relay.",t2rele_no:"Above 16 A: <b>use a contactor</b>. The module drives the coil, the contactor switches the load.",
+t3h:"Which protocol to use",t3w:"Before choosing a brand or a price, answer four questions. It is the same sequence as the site visit.",
+t3qs:[["Is there building work or empty conduit?","Yes, cable can be run","No, finished home"],
+["How many points in total?","Up to 15","15 to 40","More than 40"],
+["What are the walls like?","Normal brick","Reinforced concrete, lots of interference"],
+["Is there a point far from the house (well, gate, tank)?","No","Yes, more than 300 m away"]],
+t3r:{knx:["KNX (with Shelly at the edges)","There is infrastructure and volume to justify the bus. 25-year life, decentralized, adds value to the property. Use Shelly for points added later, where KNX does not pay off."],
+zig:["Zigbee + Wi-Fi","The best value for a finished home. Battery sensors last for years and the mesh self-heals. Plan the Zigbee channel against the Wi-Fi before pairing."],
+zw:["Z-Wave","Reinforced concrete and a crowded 2.4 GHz band knock Zigbee out. Sub-GHz goes through walls and does not fight the Wi-Fi. It costs more and there is less choice, but it is what closes the mesh."],
+wifi:["Wi-Fi (Shelly) + BLE","Few points and no building work: installed in a day and the client takes it when they move. Above 25 devices, plan a dedicated IoT access point."],
+lora:["LoRaWAN + local Wi-Fi","Beyond 300 m no home protocol reaches. LoRa covers kilometers on batteries that last years. Use it for the far point and keep the rest on the main protocol."]},
+t3again:"Answer again",
+t4h:"Circadian lighting",t4w:"Drag the time. Color and brightness change just as the automation would do on its own — and that is why the client notices the difference the same day.",
+t4hora:"Time of day",t4temp:"Color temperature",t4bri:"Brightness",
+t4notes:{night:"Small hours: 2200 K at 15%. Whoever gets up sees the way without fully waking up. Switching on at 100% here is the mistake that makes families turn the automation off in the first week.",
+morning:"Morning: 4000 K and high brightness. Cool light energizes and helps you wake up.",day:"Day: 4000 K, neutral and productive. Daylight usually does the job.",
+evening:"Late afternoon: 3000 K at 60%. The body starts to slow down.",late:"Night: 2500 K at 35%. Warm light favors melatonin — this is where the client says the house feels cozy."},
+t5h:"Sun-driven blinds",t5w:"The automation that saves the most on air conditioning. Notice it only closes when all three conditions are met at once.",
+t5h2:"Time",t5t:"Outdoor temperature",t5f:"Facade",t5v:"Balcony occupied",
+t5fachadas:["East","South","West"],t5sn:["No","Yes"],
+t5close:"Closes to 30%",t5open:"Stays open",
+t5why:{temp:"Outdoor temperature below 26 °C — there is no heat to block.",
+sun:"The sun is not on this facade right now (azimuth and elevation out of range).",
+occ:"Balcony occupied. Never close automatically with someone outside.",
+ok:"Heat + direct sun on this facade + balcony clear. Closes to 30%: blocks the radiation and keeps the daylight. Closing to 0% leaves the house dark and the client opens everything by hand, defeating the automation."},
+t6h:"Water tank and pump",t6w:"Five protections. Remove any one and see what happens to the pump — it is project 7 in the course.",
+t6prot:"Active protections",
+t6prots:[["Minimum level in the cistern","Prevents starting with an empty cistern"],["Maximum pumping time","45 min, then stop"],["Maximum starts per hour","4 starts"],["Hysteresis 30% / 92%","Prevents constant cycling"],["Contactor","Never switch the pump on the relay"]],
+t6play:"Simulate filling",t6dry:"Simulate empty cistern",
+t6msg:{idle:"Pump stopped. Level at <b>%N%</b>.",fill:"Pumping. Level at <b>%N%</b>.",full:"Full at 92%. Pump stopped by hysteresis.",
+dry_ok:"<span class='pill g'>PROTECTED</span> Empty cistern detected. The start was blocked before the pump turned.",
+dry_bad:"<span class='pill r'>PUMP BURNT OUT</span> With no minimum-level protection, the pump ran dry. Within minutes the impeller and seal are gone. A pump costs more than the whole system.",
+cycle_bad:"<span class='pill r'>MOTOR DESTROYED</span> Without hysteresis the pump starts and stops dozens of times an hour. What kills a motor is not running, it is starting.",
+relay_bad:"<span class='pill r'>CONTACT WELDED</span> Without a contactor, the inrush current welds the relay contact. The pump no longer stops — and that floods the house.",
+time_bad:"<span class='pill y'>LEAK NOT DETECTED</span> Without a maximum time, a burst pipe makes the pump run forever without anyone noticing."},
+t7h:"Solar surplus",t7w:"Producing at 1 pm and consuming at 9 pm is selling cheap and buying dear. Shifting loads fixes it with no battery at all.",
+t7cargas:"Loads shifted to solar hours",t7auto:"Self-consumption",t7eco:"Estimated annual savings",
+t7loads:[["Electric water heater","2000 W"],["Electric car","3500 W"],["Pool pump","750 W"],["Washing machine","1200 W"],["Dishwasher","1000 W"]],
+t7note:"The simulation assumes the loads run during the whole solar window, so the real figure is lower — use it to see the <b>direction</b>, not to close a quote. And timers are the secret: only switch on with a stable surplus for 5 minutes. Without that, a passing cloud turns the water heater on and off dozens of times an hour and destroys the contactor.",
+t7leg:["Solar production","House consumption","Surplus used"],
+t8h:"Troubleshooting in 6 layers",t8w:"Pick the symptom. The method climbs from the electrical layer upwards — never the other way round, and that is why it solves things in minutes.",
+t8sint:"Symptom",
+t8cases:[["The device drops off and comes back on its own",[["Electrical","Measure the power supply voltage <b>with everything on</b>, not at rest. Voltage drop under load is the most common cause."],["Device","Check the LED and firmware. Does a reset fix it?"],["Network","Measure RSSI at the point. Worse than -75 dBm is too weak."],["Protocol","Zigbee channel fighting the Wi-Fi? Check the channel map."],["Logic","Only after this does the log make sense."],["User","Confirm what the client actually observed."]]],
+["Everything stopped at once",[["Electrical","Automation panel breaker and RCD. Always start here."],["Device","Is the server on? Activity LED?"],["Network","Ping the server. Did the router reboot?"],["Protocol","Did the Zigbee coordinator go down too?"],["Logic","Did an automatic update break something?"],["User","Did someone touch the panel?"]]],
+["Worked for 3 weeks and started freezing",[["Electrical","<b>Undersized power supply.</b> It is the first hypothesis and it is right most of the time. Measure with everything running."],["Device","microSD card corrupting? Swap it for an SSD."],["Network","New neighbor on the same channel?"],["Protocol","Did the mesh change route?"],["Logic","New automation adding load?"],["User","Has a usage habit changed?"]]],
+["The light flickers at minimum brightness",[["Electrical","Dimmer minimum load not reached."],["Device","Is the bulb really dimmable? Swap it for a compatible one and test."],["Network","Not the network. Skip."],["Protocol","Not the protocol. Skip."],["Logic","Minimum brightness set below what the driver supports."],["User","Explain that cheap LEDs do not dim well."]]],
+["The relay does not switch off",[["Electrical","<b>Welded contact.</b> Measure continuity with no command. If there is continuity, the contact has welded."],["Device","Replace the module and fit a contactor if the load is heavy."],["Network","Not the network. Skip."],["Protocol","Not the protocol. Skip."],["Logic","Confirm the off command is being sent."],["User","—"]]],
+["Slow only when I am away from home",[["Electrical","Not electrical. Skip."],["Device","Not the device. Skip."],["Network","<b>It is the internet, not the system.</b> Test on the local network: if it is fast, the problem is remote access."],["Protocol","Badly configured VPN or saturated home upload."],["Logic","—"],["User","Explain the difference between local and remote."]]]],
+t8layers:["Layer 1 — Electrical","Layer 2 — Device","Layer 3 — Network","Layer 4 — Protocol","Layer 5 — Logic","Layer 6 — User"],
+t8hint:"80% of faults stop at layers 1 and 3. Whoever starts with the YAML loses hours.",
+t9h:"What to charge",t9w:"The formula from module 13. Move the numbers and watch the margin — and why forgetting travel ruins beginners.",
+t9mat:"Materials (€)",t9hi:"Installation hours",t9hp:"Programming hours",t9km:"Travel (km, round trip)",
+t9rows:["Materials × 1.35","Installation (50 €/h)","Programming (75 €/h)","Design (18%)","Travel (0.45 €/km)","Contingency (10%)"],
+t9pre:"Suggested price",t9mgt:"Markup on materials: <b>%M%</b> · Gross profit: <b>%L%</b>",
+t9note:"Charge for the site visit (60–90 €) and deduct it from the contract if it closes. It filters out the merely curious and raises your closing rate, because whoever pays for the visit really means it.",
+ctah:"This is a sample",ctap:"The nine simulators come from the 13 modules and 15 projects of the full course.",ctab:"See the course",
+fback:"Smart Home Automation 4.0"
+}
+};
 
 let L="pt", t=T.pt, cur=0;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const fmt=(n,d=2)=>n.toLocaleString(L==="pt"?"pt-BR":"es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=2)=>n.toLocaleString(({pt:"pt-BR",es:"es-ES",en:"en-US"})[L],{minimumFractionDigits:d,maximumFractionDigits:d});
 const eur=n=>fmt(Math.round(n),0)+" €";
 
 /* ---------- 1. esquemas ---------- */
@@ -405,7 +486,8 @@ function svgWire(mode){
   const W="#d9b45a",N="#6ba8e0",R="#f87171",G="#8b8b8b";
   const base=(inner)=>`<svg viewBox="0 0 560 230" role="img">
     <rect x="0" y="0" width="560" height="230" fill="#141414" rx="12"/>${inner}</svg>`;
-  const txt=(x,y,s,c="#a8a59f",sz=12)=>`<text x="${x}" y="${y}" fill="${c}" font-family="Montserrat,sans-serif" font-size="${sz}" font-weight="600">${s}</text>`;
+  const TXM={en:{"FASE":"LIVE","NEUTRO":"NEUTRAL","INTERR.":"SWITCH","MÓDULO":"MODULE","MÓDULO NA":"MODULE AT","LUMINÁRIA":"LIGHT FITTING","MÓDULO 2PM":"2PM MODULE","SOBE":"UP","DESCE":"DOWN"},es:{"FASE":"FASE","NEUTRO":"NEUTRO","INTERR.":"INTERR.","MÓDULO":"MÓDULO","MÓDULO NA":"MÓDULO EN LA","LUMINÁRIA":"LUMINARIA","SOBE":"SUBE","DESCE":"BAJA"}};
+  const txt=(x,y,s,c="#a8a59f",sz=12)=>{s=(TXM[L]&&TXM[L][s])||s;return `<text x="${x}" y="${y}" fill="${c}" font-family="Montserrat,sans-serif" font-size="${sz}" font-weight="600">${s}</text>`};
   const lamp=(x,y,on=true)=>`<circle cx="${x}" cy="${y}" r="17" fill="${on?"#d9b45a":"#333"}" opacity="${on?.95:1}"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#555"/>`;
   if(mode===0) return base(`
     ${txt(14,26,"FASE","#f87171")}${txt(14,196,"NEUTRO","#6ba8e0")}
@@ -511,7 +593,7 @@ function renderT3(){
     else k="zig";
     const [titulo,texto]=t.t3r[k];
     const o=$("#t3out"); o.style.display="block";
-    o.innerHTML=`<div class="lbl">${L==="pt"?"Recomendado":"Recomendado"}</div><div class="big">${titulo}</div>
+    o.innerHTML=`<div class="lbl">${L==="en"?"Recommended":"Recomendado"}</div><div class="big">${titulo}</div>
       <p style="margin:10px 0 0;font-size:14.5px;color:#ddd8cd">${texto}</p>`;
     const b=document.createElement("button");b.type="button";b.className="";b.textContent=t.t3again;
     b.style.cssText="margin-top:14px;background:#141414;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:9px 16px;font:700 12.5px Montserrat;cursor:pointer";
@@ -715,7 +797,7 @@ function calcT9(){
   const lucro=tot-m, mg=m>0?(tot/m):0;
   $("#t9mg").innerHTML=t.t9mgt.replace("%M%",fmt(mg,1)+"×").replace("%L%",eur(lucro));
   $("#t9note").className="note"+(km>0?"":" warn");
-  $("#t9note").innerHTML=km>0?t.t9note:(L==="pt"
+  $("#t9note").innerHTML=km>0?t.t9note:(L==="en"?"Travel set to zero. A job 40 km away eats a whole day and shows up nowhere in the quote — that is how beginners end up working for free.":L==="pt"
     ?"Deslocamento zerado. Um projeto a 40 km come um dia inteiro e não aparece em lugar nenhum do orçamento — é assim que iniciante trabalha de graça."
     :"Desplazamiento a cero. Un proyecto a 40 km se come un día entero y no aparece en ninguna parte del presupuesto — así es como se trabaja gratis.");
 }
@@ -735,12 +817,12 @@ function show(){
   [buildT1,buildT2,buildT3,buildT4,buildT5,buildT6,buildT7,buildT8,buildT9][cur]();
 }
 function setLang(l){
-  L=(l==="es")?"es":"pt"; t=T[L];
-  document.documentElement.lang=L==="pt"?"pt-BR":"es";
-  document.title=(L==="pt"?"Laboratório Virtual · Automação Residencial Inteligente 4.0":"Laboratorio Virtual · Automatización Residencial Inteligente 4.0");
+  L=(l==="es"||l==="en")?l:"pt"; t=T[L];
+  document.documentElement.lang=({pt:"pt-BR",es:"es",en:"en"})[L];
+  document.title=({pt:"Laboratório Virtual · Automação Residencial Inteligente 4.0",es:"Laboratorio Virtual · Automatización Residencial Inteligente 4.0",en:"Virtual Lab · Smart Home Automation 4.0"})[L];
   $$("[data-t]").forEach(e=>{const k=e.dataset.t; if(t[k]!==undefined) e.innerHTML=t[k];});
   $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.set===L?"true":"false"));
-  $("[data-back]").setAttribute("href",L==="es"?"/curso-residencial/?lang=es":"/curso-residencial/");
+  $("[data-back]").setAttribute("href",L==="pt"?"/curso-residencial/":"/curso-residencial/?lang="+L);
   try{localStorage.setItem("dk_lang",L);}catch(e){}
   buildMenu(); show();
 }
@@ -753,7 +835,7 @@ $("#t5t").addEventListener("input",drawT5);
 let q=new URLSearchParams(location.search).get("lang"), sv=null;
 try{sv=localStorage.getItem("dk_lang");}catch(e){}
 const nav=(navigator.language||"pt").slice(0,2).toLowerCase();
-setLang(q||sv||(nav==="es"?"es":"pt"));
+setLang(q||sv||(nav==="es"||nav==="en"?nav:"pt"));
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
