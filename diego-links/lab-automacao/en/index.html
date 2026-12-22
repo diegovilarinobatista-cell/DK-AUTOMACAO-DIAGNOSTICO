@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Lab · Industrial Automation in Practice</title>
+<meta name="description" content="Free industrial automation simulators: seal-in starter, PNP/NPN sensors, 4–20 mA, pneumatics, Ladder, VFD, OEE and networks.">
+<meta property="og:title" content="Industrial Automation Virtual Lab">
+<meta property="og:description" content="8 simulators to practice industrial automation in your browser. Industrial Automation in Practice course · Diego Vilariño Batista.">
+<meta name="theme-color" content="#0b1c47">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#081533;--card:#0f2150;--line:rgba(255,255,255,.14);--ink:#eef2ff;--mut:#a9b6d8;--a:#f2a900;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 600px at 50% 0,#13306f,#081533 60%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+header{max-width:1000px;margin:0 auto;padding:22px 16px 6px;display:flex;align-items:center;gap:14px}
+.dk{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:#fff;color:#0b1c47;font-weight:900}
+header h1{margin:0;font-size:20px}header p{margin:0;color:var(--mut);font-size:13px}
+nav{max-width:1000px;margin:10px auto 0;padding:0 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:8px 14px;font:600 13px Inter;cursor:pointer}
+nav button.on{background:var(--a);color:#1a1200;border-color:var(--a)}
+main{max-width:1000px;margin:14px auto 40px;padding:0 16px}
+.sim{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sim.on{display:block}
+.sim h2{margin:0 0 4px;font-size:19px}.sim .goal{color:var(--mut);margin:0 0 14px;font-size:13.5px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:260px}
+.panel{background:#0a1940;border:1px solid var(--line);border-radius:14px;padding:14px}
+.btn{border:0;border-radius:10px;padding:12px 16px;font:700 14px Inter;cursor:pointer;margin:4px 6px 4px 0;user-select:none;-webkit-user-select:none;touch-action:none}
+.g{background:#16a34a;color:#fff}.r{background:#dc2626;color:#fff}.y{background:var(--a);color:#1a1200}.n{background:#24407e;color:#fff}
+.lamp{display:inline-flex;align-items:center;gap:8px;margin:6px 14px 6px 0;font-weight:600}
+.lamp i{width:18px;height:18px;border-radius:50%;background:#334155;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.lamp i.on{background:var(--ok);box-shadow:0 0 12px var(--ok)}.lamp i.err{background:var(--bad);box-shadow:0 0 12px var(--bad)}.lamp i.amb{background:var(--a);box-shadow:0 0 12px var(--a)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=range]{width:100%}input[type=number],input[type=text],select{width:100%;background:#081533;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 10px;font:600 14px Inter}
+.out{font-size:22px;font-weight:800;color:var(--a);margin:10px 0 2px}.small{font-size:12.5px;color:var(--mut)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13.5px}
+.msg.ok{background:rgba(34,197,94,.14)}.msg.bad{background:rgba(239,68,68,.16)}
+svg text{font-family:Inter,sans-serif}
+.rung{font:13px/1.9 ui-monospace,Menlo,Consolas,monospace;background:#081533;border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.c{padding:1px 4px;border-radius:4px}.c.t{background:rgba(34,197,94,.25);color:#bbf7d0}.c.f{background:rgba(148,163,184,.15);color:#cbd5e1}
+.belt{position:relative;height:70px;background:repeating-linear-gradient(90deg,#1e293b 0 18px,#243247 18px 36px);border-radius:8px;margin:10px 0;overflow:hidden}
+.box{position:absolute;top:14px;width:46px;height:42px;background:#c08a4b;border-radius:4px;border:2px solid #8a5a2b}
+.eye{position:absolute;top:0;bottom:0;width:3px;background:rgba(242,169,0,.55)}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:0 16px 30px}footer a{color:var(--a)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+<header><span class="dk">DK</span><div><h1>Automation Virtual Lab</h1><p>Industrial Automation in Practice · Diego Vilariño Batista</p></div></header>
+<nav id="nav"></nav>
+<main>
+
+<section class="sim" data-t="Seal-in starter">
+<h2>1 · Direct-on-line starter with seal-in</h2>
+<p class="goal">Start and stop the motor from the control circuit. Test what happens with a faulty seal-in contact and a tripped overload (Module 3).</p>
+<div class="row"><div class="col panel">
+<button class="btn g" id="p_on">Start (S1 · NO)</button><button class="btn r" id="p_off">Stop (S0 · NC)</button>
+<label><input type="checkbox" id="p_selo"> Faulty K1 seal-in contact (does not close)</label>
+<label><input type="checkbox" id="p_term"> F1 overload relay tripped</label>
+<div style="margin-top:10px"><span class="lamp"><i id="p_k1"></i>K1 coil</span><span class="lamp"><i id="p_m"></i>Motor</span><span class="lamp"><i id="p_f1"></i>Overload</span></div>
+<div class="msg" id="p_msg">Press and release Start.</div>
+</div><div class="col panel"><svg viewBox="0 0 260 230" width="100%" id="p_svg"></svg></div></div>
+</section>
+
+<section class="sim" data-t="PNP/NPN sensor">
+<h2>2 · PNP and NPN sensor tester</h2>
+<p class="goal">Pick the sensor type and the PLC input type. Bring the part close and see what the multimeter and the PLC show (Module 4).</p>
+<div class="row"><div class="col panel">
+<label>Sensor</label><select id="s_type"><option value="pnp">PNP</option><option value="npn">NPN</option></select>
+<label>PLC input expects</label><select id="s_in"><option value="pnp">PNP sensor (sinking input, common at 0 V)</option><option value="npn">NPN sensor (sourcing input, common at +24 V)</option></select>
+<label><input type="checkbox" id="s_bk"> Broken signal wire (BK)</label>
+<button class="btn y" id="s_obj">Move part closer / away</button>
+<div><span class="lamp"><i id="s_led"></i>Sensor LED</span><span class="lamp"><i id="s_plc"></i>PLC input</span></div>
+<div class="out" id="s_v">0 V</div><div class="small">Multimeter between BK (signal) and BU (0 V)</div>
+<div class="msg" id="s_msg"></div>
+</div></div>
+</section>
+
+<section class="sim" data-t="4–20 mA">
+<h2>3 · 4–20 mA signal converter</h2>
+<p class="goal">Set the transmitter range and the current. See the engineering value and the signal diagnosis (Module 4).</p>
+<div class="row"><div class="col panel">
+<label>Range minimum</label><input type="number" id="m_min" value="0"><label>Range maximum</label><input type="number" id="m_max" value="10">
+<label>Unit</label><input type="text" id="m_un" value="bar">
+<label>Current: <b id="m_ilab">12,0 mA</b></label><input type="range" id="m_i" min="0" max="22" step="0.1" value="12">
+<div class="out" id="m_out"></div><div class="small" id="m_calc"></div><div class="msg" id="m_msg"></div>
+</div></div>
+</section>
+
+<section class="sim" data-t="Pneumatics">
+<h2>4 · Pneumatic cylinder</h2>
+<p class="goal">Work out the cylinder force and drive the single-solenoid 5/2 valve. Test low pressure and a burnt coil (Module 6).</p>
+<div class="row"><div class="col panel">
+<label>Bore diameter (mm)</label><select id="c_d"><option>20</option><option>32</option><option selected>50</option><option>63</option><option>80</option><option>100</option></select>
+<label>Pressure: <b id="c_plab">6 bar</b></label><input type="range" id="c_p" min="0" max="10" step="0.5" value="6">
+<label><input type="checkbox" id="c_coil"> Y1 coil burnt out</label>
+<button class="btn y" id="c_y1">Energize Y1 (hold)</button>
+<div class="out" id="c_f"></div><div class="small">Theoretical extend force, without friction</div>
+<svg viewBox="0 0 320 80" width="100%"><rect x="20" y="15" width="200" height="50" rx="4" fill="#0a1940" stroke="#a9b6d8" stroke-width="2"/><g id="c_rod"><rect x="40" y="18" width="12" height="44" fill="#f2a900"/><rect x="52" y="35" width="200" height="10" fill="#f2a900"/></g></svg>
+<div class="msg" id="c_msg"></div>
+</div></div>
+</section>
+
+<section class="sim" data-t="Ladder: conveyor">
+<h2>5 · Live Ladder: conveyor with sensor stop</h2>
+<p class="goal">The Module 8 program running. Green contacts are true. The box stops at the sensor for 3 s and moves on; every box is counted.</p>
+<div class="panel">
+<button class="btn g" id="l_liga">Start</button><button class="btn r" id="l_parada">Stop</button><button class="btn r" id="l_emerg">E-stop</button><button class="btn n" id="l_reset">Reset E-stop</button><button class="btn n" id="l_add">+ Box</button>
+<div class="belt" id="l_belt"><div class="eye" style="left:62%"></div></div>
+<div><span class="lamp"><i id="l_ciclo"></i>Cycle</span><span class="lamp"><i id="l_mot"></i>Conveyor_Motor</span><span class="lamp"><i id="l_sen"></i>Box_Sensor</span><span class="lamp">T1: <b id="l_t">0,0 s</b></span><span class="lamp">C1: <b id="l_c">0</b></span></div>
+<div class="rung" id="l_rungs"></div>
+</div>
+</section>
+
+<section class="sim" data-t="VFD">
+<h2>6 · Variable frequency drive: ramps and faults</h2>
+<p class="goal">Set the ramps and the load. Start and stop and see when the drive trips (Module 5).</p>
+<div class="row"><div class="col panel">
+<label>Acceleration ramp: <b id="v_alab">3,0 s</b></label><input type="range" id="v_acc" min="0.2" max="10" step="0.1" value="3">
+<label>Deceleration ramp: <b id="v_dlab">3,0 s</b></label><input type="range" id="v_dec" min="0.2" max="10" step="0.1" value="3">
+<label>Load inertia</label><select id="v_in"><option value="1">Low (pump, small fan)</option><option value="2" selected>Medium (conveyor)</option><option value="4">High (flywheel, centrifuge)</option></select>
+<label><input type="checkbox" id="v_brk"> Braking resistor fitted</label>
+<button class="btn g" id="v_run">Run (50 Hz)</button><button class="btn r" id="v_stop">Stop</button><button class="btn n" id="v_rst">Fault reset</button>
+<div class="out" id="v_hz">0,0 Hz</div><div class="small" id="v_info">Current: 0% of rated · DC bus: normal</div>
+<div class="msg" id="v_msg">Drive ready.</div>
+</div></div>
+</section>
+
+<section class="sim" data-t="MTBF · OEE">
+<h2>7 · MTBF, MTTR and OEE calculator</h2>
+<p class="goal">Enter one month of data from your machine (Module 11).</p>
+<div class="row"><div class="col panel">
+<label>Operating time (h)</label><input type="number" id="o_op" value="200">
+<label>Number of failures</label><input type="number" id="o_n" value="8">
+<label>Total repair time (h)</label><input type="number" id="o_rep" value="10">
+<label>Performance (%)</label><input type="number" id="o_des" value="90">
+<label>Quality (%)</label><input type="number" id="o_q" value="98">
+</div><div class="col panel"><table id="o_tab"></table><div class="msg" id="o_msg"></div></div></div>
+</section>
+
+<section class="sim" data-t="IP network">
+<h2>8 · IP network checker</h2>
+<p class="goal">Check whether two devices can talk on the same network (Module 10).</p>
+<div class="row"><div class="col panel">
+<label>Device A (e.g. PLC)</label><input type="text" id="n_a" value="192.168.0.10">
+<label>Device B (e.g. HMI)</label><input type="text" id="n_b" value="192.168.1.20">
+<label>Subnet mask</label><select id="n_m"><option value="24">255.255.255.0 (/24)</option><option value="16">255.255.0.0 (/16)</option><option value="8">255.0.0.0 (/8)</option></select>
+<div class="msg" id="n_msg"></div>
+</div></div>
+</section>
+
+</main>
+<footer>Simplified teaching simulators. They do not replace safety training or the manufacturer manual.<br>Course <a href="/">Industrial Automation in Practice</a> · DK Automação Industrial</footer>
+
+<script>
+const $=id=>document.getElementById(id), fmt=(x,d=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+// navegação
+const sims=[...document.querySelectorAll('.sim')], nav=$('nav');
+sims.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+s.dataset.t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){sims.forEach((s,k)=>s.classList.toggle('on',k===i));[...nav.children].forEach((b,k)=>b.classList.toggle('on',k===i))}
+show(0);
+function hold(el,down,up){const d=e=>{e.preventDefault();down()},u=e=>{e.preventDefault();up()};el.addEventListener('pointerdown',d);el.addEventListener('pointerup',u);el.addEventListener('pointerleave',u);el.addEventListener('pointercancel',u)}
+
+// 1 partida com selo
+let pk1=false,pOn=false,pOff=false;
+function pUpdate(){const term=$('p_term').checked,selo=!$('p_selo').checked;
+ const path=!pOff && !term && (pOn || (pk1 && selo)); pk1=path;
+ $('p_k1').className=pk1?'on':'';$('p_m').className=pk1?'on':'';$('p_f1').className=term?'err':'on';
+ let m=pk1?(pOn?'Start pressed: K1 coil energized.':'K1 seal-in keeps the coil energized.'):'Motor off.';
+ if(term)m='Overload tripped: the F1 NC contact opened the control circuit. Measure the motor current before resetting.';
+ else if(!selo&&!pk1&&!pOn)m+=' With a faulty seal-in, the motor only runs while you hold Start.';
+ $('p_msg').textContent=m;drawP()}
+function drawP(){const c=v=>v?'#22c55e':'#64748b',term=$('p_term').checked;
+ $('p_svg').innerHTML=`<text x="120" y="14" fill="#a9b6d8" font-size="11" text-anchor="middle">+24 V</text>
+ <line x1="120" y1="20" x2="120" y2="40" stroke="${c(!pOff)}" stroke-width="3"/><text x="135" y="55" fill="#eef2ff" font-size="11">S0 NC</text>
+ <line x1="120" y1="40" x2="120" y2="70" stroke="${c(!pOff)}" stroke-width="3"/><line x1="60" y1="70" x2="120" y2="70" stroke="${c(!pOff)}" stroke-width="3"/>
+ <line x1="120" y1="70" x2="120" y2="110" stroke="${c(pOn&&!pOff)}" stroke-width="3"/><text x="135" y="95" fill="#eef2ff" font-size="11">S1 NO</text>
+ <line x1="60" y1="70" x2="60" y2="110" stroke="${c(pk1&&!$('p_selo').checked&&!pOff)}" stroke-width="3"/><text x="8" y="95" fill="#f2a900" font-size="11">K1 seal-in</text>
+ <line x1="60" y1="110" x2="120" y2="110" stroke="${c(pk1)}" stroke-width="3"/><line x1="120" y1="110" x2="120" y2="150" stroke="${c(pk1)}" stroke-width="3"/>
+ <text x="135" y="135" fill="${term?'#ef4444':'#eef2ff'}" font-size="11">F1 NC${term?' (open)':''}</text>
+ <rect x="102" y="150" width="36" height="28" rx="3" fill="${pk1?'#16a34a':'#0a1940'}" stroke="#a9b6d8" stroke-width="2"/><text x="120" y="169" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">K1</text>
+ <line x1="120" y1="178" x2="120" y2="205" stroke="#64748b" stroke-width="3"/><text x="120" y="222" fill="#a9b6d8" font-size="11" text-anchor="middle">0 V</text>`}
+hold($('p_on'),()=>{pOn=true;pUpdate()},()=>{pOn=false;pUpdate()});
+hold($('p_off'),()=>{pOff=true;pUpdate()},()=>{pOff=false;pUpdate()});
+$('p_selo').onchange=pUpdate;$('p_term').onchange=()=>{if($('p_term').checked)pk1=false;pUpdate()};pUpdate();
+
+// 2 sensor
+let sObj=false;
+function sUpdate(){const t=$('s_type').value,inp=$('s_in').value,brk=$('s_bk').checked;
+ const v=brk?0:(t==='pnp'?(sObj?24:0):(sObj?0:24)); // tensão BK-BU (NPN em repouso com pull-up da entrada source ~24)
+ $('s_led').className=sObj?'amb':'';
+ let plc=false;if(!brk){plc= sObj && t===inp}
+ $('s_plc').className=plc?'on':'';$('s_v').textContent=v+' V';
+ let m='';if(brk)m='Broken signal wire: the sensor LED lights, but the PLC receives nothing. Check connectors and cable.';
+ else if(t!==inp)m=sObj?'The sensor LED lights, but the PLC does not see it: sensor and input are different types. Fit the right sensor type or change the input common.':'Sensor and input do not match. Bring the part close and watch.';
+ else m=sObj?'All good: sensor active and PLC input on.':'Sensor idle. Bring the part close.';
+ $('s_msg').className='msg '+(brk||t!==inp?'bad':(sObj?'ok':''));$('s_msg').textContent=m}
+['s_type','s_in','s_bk'].forEach(id=>$(id).onchange=sUpdate);$('s_obj').onclick=()=>{sObj=!sObj;sUpdate()};sUpdate();
+
+// 3 4-20 mA
+function mUpdate(){const mn=+$('m_min').value,mx=+$('m_max').value,i=+$('m_i').value,u=$('m_un').value;
+ $('m_ilab').textContent=fmt(i)+' mA';const v=mn+(i-4)/16*(mx-mn);
+ $('m_calc').textContent=`${fmt(mn,0)} + (${fmt(i)} − 4) ÷ 16 × (${fmt(mx,0)} − ${fmt(mn,0)})`;
+ let m,cls='ok';if(i<3.6){m='Below 3.6 mA: broken wire, unpowered transmitter or fault. The value cannot be trusted.';cls='bad';$('m_out').textContent='FAULT'}
+ else if(i>20.5){m='Above 20.5 mA: signal out of range (over-range or short). Check the transmitter.';cls='bad';$('m_out').textContent='OUT OF RANGE'}
+ else{m=i<4?'Slightly below 4 mA: within tolerance, but check the transmitter zero.':'Valid signal.';$('m_out').textContent=fmt(v,2)+' '+u}
+ $('m_msg').className='msg '+cls;$('m_msg').textContent=m}
+['m_min','m_max','m_un','m_i'].forEach(id=>$(id).oninput=mUpdate);mUpdate();
+
+// 4 pneumática
+let cOn=false,cPos=0;
+function cUpdate(){const d=+$('c_d').value,p=+$('c_p').value,area=Math.PI*(d/20)**2,f=p*10*area;
+ $('c_plab').textContent=fmt(p,1)+' bar';$('c_f').textContent=fmt(f,0)+' N  (≈ '+fmt(f/9.81,0)+' kgf)';
+ let m='Valve at rest: the spring keeps the cylinder retracted.',cls='';
+ if(cOn&&$('c_coil').checked){m='Y1 gets 24 V but the coil is burnt out: the valve does not shift. Measure the coil resistance and check the connector LED.';cls='bad'}
+ else if(cOn&&p<2){m='Pressure too low: the cylinder cannot overcome friction and load. Check the regulator and leaks.';cls='bad'}
+ else if(cOn)m='Y1 energized: air P→A, cylinder extending.';
+ $('c_msg').className='msg '+cls;$('c_msg').textContent=m}
+setInterval(()=>{const go=cOn&&!$('c_coil').checked&&+$('c_p').value>=2;const sp=+$('c_p').value/6*2.2;cPos=Math.max(0,Math.min(130,cPos+(go?sp:-2.5)));$('c_rod').setAttribute('transform',`translate(${cPos},0)`)},30);
+['c_d','c_p','c_coil'].forEach(id=>$(id).oninput=cUpdate);hold($('c_y1'),()=>{cOn=true;cUpdate()},()=>{cOn=false;cUpdate()});cUpdate();
+
+// 5 ladder esteira
+const L={liga:false,parada:true,emerg:true,ciclo:false,mot:false,sen:false,t:0,dn:false,c:0,prevSen:false};
+let boxes=[{x:-60}];
+hold($('l_liga'),()=>L.liga=true,()=>L.liga=false);hold($('l_parada'),()=>L.parada=false,()=>L.parada=true);
+$('l_emerg').onclick=()=>L.emerg=false;$('l_reset').onclick=()=>L.emerg=true;$('l_add').onclick=()=>boxes.push({x:-60});
+const beltW=()=>$('l_belt').clientWidth, eyeX=()=>beltW()*0.62;
+function cc(v,t){return `<span class="c ${v?'t':'f'}">${t}</span>`}
+function ladderScan(dt){
+ L.sen=boxes.some(b=>b.x<=eyeX()&&b.x+46>=eyeX());
+ L.ciclo=L.emerg&&L.parada&&(L.liga||L.ciclo);
+ if(L.ciclo&&L.sen){L.t=Math.min(3,L.t+dt);}else L.t=0; L.dn=L.t>=3;
+ L.mot=L.ciclo&&(!L.sen||L.dn);
+ if(L.sen&&!L.prevSen)L.c++; L.prevSen=L.sen;
+ if(L.mot)boxes.forEach(b=>b.x+=dt*90); boxes=boxes.filter(b=>b.x<beltW()+10);
+}
+function ladderDraw(){const bel=$('l_belt');bel.querySelectorAll('.box').forEach(e=>e.remove());boxes.forEach(b=>{const e=document.createElement('div');e.className='box';e.style.left=b.x+'px';bel.appendChild(e)});
+ $('l_ciclo').className=L.ciclo?'on':'';$('l_mot').className=L.mot?'on':'';$('l_sen').className=L.sen?'amb':'';$('l_t').textContent=fmt(L.t)+' s';$('l_c').textContent=L.c;
+ $('l_rungs').innerHTML=
+ `L1 ${cc(L.emerg,'[ E-stop ]')}─${cc(L.parada,'[ Stop ]')}─┬─${cc(L.liga,'[ Start ]')}──┬──( ${cc(L.ciclo,'Cycle')} )\n`+
+ `                       └─${cc(L.ciclo,'[ Cycle ]')}─┘\n`+
+ `L2 ${cc(L.ciclo,'[ Cycle ]')}─${cc(L.sen,'[ Box_Sensor ]')}────────[ TON T1 3 s ] ${fmt(L.t)} s\n`+
+ `L3 ${cc(L.ciclo,'[ Cycle ]')}─┬─${cc(!L.sen,'[/ Box_Sensor ]')}─┬──( ${cc(L.mot,'Conveyor_Motor')} )\n`+
+ `              └─${cc(L.dn,'[ T1.DN ]')}──────────┘\n`+
+ `L4 ${cc(L.sen,'[ Box_Sensor ]')}───────────────[ CTU C1 ] = ${L.c}`}
+let lt=performance.now();(function loop(t){const dt=Math.min(.1,(t-lt)/1000);lt=t;ladderScan(dt);ladderDraw();requestAnimationFrame(loop)})(lt);
+
+// 6 inversor
+let vHz=0,vTarget=0,vFault='';
+function vLab(){$('v_alab').textContent=fmt(+$('v_acc').value)+' s';$('v_dlab').textContent=fmt(+$('v_dec').value)+' s'}
+['v_acc','v_dec'].forEach(id=>$(id).oninput=vLab);vLab();
+$('v_run').onclick=()=>{if(!vFault)vTarget=50};$('v_stop').onclick=()=>{vTarget=0};$('v_rst').onclick=()=>{if(vHz===0||vFault){vFault='';vHz=0;vTarget=0;$('v_msg').className='msg';$('v_msg').textContent='Fault reset. Drive ready.'}};
+setInterval(()=>{const dt=.05,inr=+$('v_in').value,acc=+$('v_acc').value,dec=+$('v_dec').value,brk=$('v_brk').checked;let cur=40,bus='normal';
+ if(vFault){$('v_hz').textContent=fmt(vHz)+' Hz · FALHA';return}
+ if(vHz<vTarget){vHz=Math.min(vTarget,vHz+50/acc*dt);cur=Math.round(60+inr*60/acc*1.2);if(cur>150){vFault='OC';vTarget=0}}
+ else if(vHz>vTarget){vHz=Math.max(vTarget,vHz-50/dec*dt);const regen=inr*2.4/dec;bus=regen>1?'subindo':'normal';if(regen>1.6&&!brk){vFault='OV';vTarget=0}else if(regen>1.6&&brk)bus='high (resistor dissipating)'}
+ else cur=vHz>0?Math.round(55+inr*5):0;
+ $('v_hz').textContent=fmt(vHz)+' Hz';$('v_info').textContent=`Current: ${vHz>0||vTarget>0?Math.min(cur,150):0}% of rated · DC bus: ${bus}`;
+ const m=$('v_msg');
+ if(vFault==='OC'){vHz=0;m.className='msg bad';m.textContent='FAULT: overcurrent during acceleration. Ramp too short for this load. Increase the acceleration time.'}
+ else if(vFault==='OV'){m.className='msg bad';m.textContent='FAULT: DC bus overvoltage while stopping. Lengthen the deceleration ramp or fit a braking resistor.';vHz=0}
+ else if(vTarget>0&&vHz<50){m.className='msg';m.textContent='Accelerating…'}else if(vTarget===0&&vHz>0){m.className='msg';m.textContent='Decelerating…'}else if(vHz>=50){m.className='msg ok';m.textContent='Running at 50 Hz.'}
+},50);
+
+// 7 OEE
+function oUpdate(){const op=+$('o_op').value,n=+$('o_n').value,rep=+$('o_rep').value,des=+$('o_des').value/100,q=+$('o_q').value/100;
+ if(n<=0){$('o_tab').innerHTML='';$('o_msg').textContent='Enter at least 1 failure.';return}
+ const mtbf=op/n,mttr=rep/n,disp=mtbf/(mtbf+mttr),oee=disp*des*q;
+ $('o_tab').innerHTML=`<tr><th>Indicator</th><th>Result</th><th>Calculation</th></tr><tr><td>MTBF</td><td><b>${fmt(mtbf,1)} h</b></td><td>${op} ÷ ${n}</td></tr><tr><td>MTTR</td><td><b>${fmt(mttr,2)} h</b></td><td>${rep} ÷ ${n}</td></tr><tr><td>Availability</td><td><b>${fmt(disp*100,1)}%</b></td><td>MTBF ÷ (MTBF + MTTR)</td></tr><tr><td>OEE</td><td><b style="color:#f2a900">${fmt(oee*100,1)}%</b></td><td>A × P × Q</td></tr>`;
+ const low=Math.min(disp,des,q),name=low===disp?'availability (stoppages)':low===des?'performance (speed and minor stops)':'quality (scrap)';
+ $('o_msg').textContent=`Biggest loss: ${name}. Start improving there.`}
+['o_op','o_n','o_rep','o_des','o_q'].forEach(id=>$(id).oninput=oUpdate);oUpdate();
+
+// 8 rede
+function ip2n(s){const p=s.trim().split('.');if(p.length!==4||p.some(x=>x===''||isNaN(x)||+x<0||+x>255))return null;return p.reduce((a,x)=>a*256+(+x),0)}
+function nUpdate(){const a=ip2n($('n_a').value),b=ip2n($('n_b').value),bits=+$('n_m').value,m=$('n_msg');
+ if(a===null||b===null){m.className='msg bad';m.textContent='Invalid address. Use the format 192.168.0.10.';return}
+ const mask=2**32-2**(32-bits),net=x=>Math.floor(x/2**(32-bits));
+ if(a===b){m.className='msg bad';m.textContent='Both devices have the SAME IP: conflict. Every device needs a unique address.';return}
+ if(net(a)===net(b)){m.className='msg ok';m.textContent='Same subnet: they can talk directly (if cable, switch and protocol are right).'}
+ else{m.className='msg bad';m.textContent='Different subnets: they cannot talk without a router. Put both in the same range, changing only the last number.'}}
+['n_a','n_b','n_m'].forEach(id=>$(id).oninput=nUpdate);nUpdate();
+</script>
+</body>
+</html>
