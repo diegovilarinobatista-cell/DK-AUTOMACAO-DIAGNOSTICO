@@ -86,6 +86,8 @@ footer{margin-top:16px;text-align:center;font-size:12px;color:#7d7a74}
 <script>
 // Cole aqui os links de checkout da Hotmart quando o produto for aprovado:
 var HOTMART={pt:"https://pay.hotmart.com/N108878338B",es:"https://pay.hotmart.com/O108878469K"};
+// Cupom DK50 (50%) aplicado ate 06/01/2027 23:59, horario de Madrid; depois volta ao preco normal sozinho
+if(Date.now()<Date.parse("2027-01-06T23:59:00+01:00")){Object.keys(HOTMART).forEach(function(k){HOTMART[k]+="?offDiscount=DK50"});document.querySelectorAll('[data-buy]').forEach(function(a){var p=document.createElement("p");p.style.cssText="margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#f5a800;color:#0b1c47;font-weight:700;font-size:14px;text-align:center";p.textContent=a.getAttribute("data-buy")==="es"?"50 % de descuento hasta el 6 de enero: cupón DK50 ya aplicado":"50% de desconto até 6 de janeiro: cupom DK50 já aplicado";a.parentNode.insertBefore(p,a)})}
 (function(){
  var meta={pt:{back:"Todos os links",title:'Curso Manutenção 4.0 com IA · Diego | Automação & Gestão',html:"pt-BR"},es:{back:"Todos los enlaces",title:'Curso Mantenimiento 4.0 con IA · Diego | Automatización y Gestión',html:"es"}};
  Object.keys(HOTMART).forEach(function(k){if(HOTMART[k]){document.querySelectorAll('[data-buy="'+k+'"]').forEach(function(a){a.href=HOTMART[k];a.target="_blank";a.rel="noopener"});document.querySelectorAll('[data-soon="'+k+'"]').forEach(function(p){p.remove()})}});
@@ -97,4 +99,6 @@ var HOTMART={pt:"https://pay.hotmart.com/N108878338B",es:"https://pay.hotmart.co
  var q=new URLSearchParams(location.search).get("lang"),s=null;try{s=localStorage.getItem("dk_lang")}catch(e){}
  var n=(navigator.language||"pt").slice(0,2).toLowerCase();set(q||s||(n==="es"?"es":"pt"));
 })();
-</script></body></html>
+</script><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body></html>
